@@ -1,0 +1,64 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.grlctv.yn" android:versionCode="9" android:versionName="1.0.8">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <!-- Home widgets: Control shows the connection. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- DLNA SSDP: Android filters multicast traffic without a MulticastLock, so Wi-Fi clients
+         never saw the M-SEARCH probe (and the renderer never answered). -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- Uninstall from the app menu: lets the system's own uninstaller accept the request (installed silently,
+         shows the system confirmation dialog; the app never deletes a package itself). -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 我的壁纸 → 从本机或 U 盘添加: reads the photo/video index so files can be copied into the app's
+         own folder. Nothing outside the app is written; granted only when that screen is opened. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- Android 10 TVs hide every file the app did not create when the app targets API 30+, which left the
+         USB browser showing empty folders. API 29 plus requestLegacyExternalStorage below is the one way to
+         read a drive by path without asking the TV to change a setting; Android 11 still honours it for
+         apps targeting API 29. The media-index fallback stays for systems that ignore it. -->
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="29" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <queries><package android:name="dev.housecontrol.tv" /><package android:name="com.android.providers.tv" /><package android:name="com.google.android.tvlauncher" /><package android:name="com.google.android.apps.tv.launcherx" /><package android:name="com.google.android.leanbacklauncher" />
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+        <!-- Inputs: the TV's own input services and the Live TV app that switches to them. -->
+        <intent><action android:name="android.media.tv.TvInputService" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="vnd.android.cursor.item/channel" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <!-- Wallpaper import asks whether the firmware ships a document picker before offering it; without
+             these the system hides the picker from targetSdk 30+ apps and the check would always say no. -->
+        <intent><action android:name="android.intent.action.OPEN_DOCUMENT" /><category android:name="android.intent.category.OPENABLE" /><data android:mimeType="*/*" /></intent>
+        <intent><action android:name="android.intent.action.GET_CONTENT" /><category android:name="android.intent.category.OPENABLE" /><data android:mimeType="*/*" /></intent>
+    </queries>
+    <application android:label="脱岗TV" android:icon="@drawable/app_icon" android:banner="@drawable/app_banner" android:theme="@style/AppTheme" android:allowBackup="false" android:requestLegacyExternalStorage="true" android:hardwareAccelerated="true" android:supportsRtl="true" android:networkSecurityConfig="@xml/network_security_config">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" android:excludeFromRecents="true">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+            <!-- Deliberately not a HOME activity: TCL's Aerial home guard (app.orchard.tv) treats every
+                 installed home-screen activity as a desktop takeover and brings its own launcher back
+                 over it. That is what made the app vanish after returning from the TV settings and after the
+                 next remote key press. The TV's own launcher stays the home screen. -->
+            <meta-data android:name="grlc.not_home" android:value="true" />
+        </activity>
+        <activity android:name=".PlayFileActivity" android:exported="false" android:screenOrientation="landscape" android:excludeFromRecents="true" />
+        <activity android:name=".RendererPlayerActivity" android:exported="false" android:screenOrientation="landscape" android:excludeFromRecents="true" />
+        <activity android:name=".DirectoryPickerActivity" android:exported="false" android:screenOrientation="landscape" android:excludeFromRecents="true" />
+        <service android:name=".LanService" android:exported="false" />
+        <service android:name=".ScreenMirrorService" android:exported="false" android:foregroundServiceType="mediaProjection" />
+        <service android:name=".TvAccessibilityService" android:exported="true" android:label="脱岗TV 局域网控制" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service" />
+        </service>
+        <receiver android:name=".BootReceiver" android:exported="true" android:enabled="true">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
+        <!-- Lets Now Playing see media sessions. Reads no notifications (MediaListener overrides nothing). -->
+        <service android:name=".MediaListener" android:label="脱岗TV 正在播放" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
+    </application>
+</manifest>

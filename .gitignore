@@ -1,0 +1,15 @@
+# 构建产物与本地资料
+build/
+.signing/
+.local/
+tmp/
+*.idsig
+
+# 签名私钥绝不入库
+*.keystore
+*.jks
+*.p12
+
+# 系统噪音
+.DS_Store
+Thumbs.db

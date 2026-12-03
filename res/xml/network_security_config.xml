@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 明文只留给本机：首页 3D 家居页由 House Control 在 127.0.0.1:8788 提供，WebView 走的是 http。
+     天气、Bing 背景和 Apple 片源全部是 https，所以其余域名一律不允许明文，
+     免得某次误配把明文开给整台电视。 -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

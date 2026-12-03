@@ -1,0 +1,5 @@
+# Shown in Settings → About 脱岗TV. Empty values are hidden.
+author=贡如拉姆
+x=
+github=https://github.com/zhzhwei85/Grlc-tv
+source=https://github.com/zhzhwei85/Grlc-tv

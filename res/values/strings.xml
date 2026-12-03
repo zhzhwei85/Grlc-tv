@@ -1,0 +1,5 @@
+<resources>
+    <!-- Replaced at build time by GRLC_GREETING or .local/greeting.txt (build.sh). -->
+    <string name="greeting">你好</string>
+    <string name="accessibility_description">脱岗TV 局域网控制（需手动开启）</string>
+</resources>

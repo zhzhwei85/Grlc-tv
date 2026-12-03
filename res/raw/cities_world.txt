@@ -1,0 +1,127 @@
+# 世界主要城市|中文|英文|国家/地区|纬度|经度|拼音
+tokyo|东京|Tokyo|日本|35.6762|139.6503|dongjing dj
+osaka|大阪|Osaka|日本|34.6937|135.5023|daban db
+kyoto|京都|Kyoto|日本|35.0116|135.7681|jingdu jd
+sapporo|札幌|Sapporo|日本|43.0618|141.3545|zhahuang zh
+seoul|首尔|Seoul|韩国|37.5665|126.9780|shouer se
+busan|釜山|Busan|韩国|35.1796|129.0756|fushan fs
+singapore|新加坡|Singapore|新加坡|1.3521|103.8198|xinjiapo xjp
+bangkok|曼谷|Bangkok|泰国|13.7563|100.5018|mangu mg
+kualalumpur|吉隆坡|Kuala Lumpur|马来西亚|3.1390|101.6869|jilongpo jlp
+jakarta|雅加达|Jakarta|印度尼西亚|-6.2088|106.8456|yajiada yjd
+manila|马尼拉|Manila|菲律宾|14.5995|120.9842|manila mnl
+hanoi|河内|Hanoi|越南|21.0278|105.8342|henei hn
+hochiminh|胡志明市|Ho Chi Minh City|越南|10.8231|106.6297|huzhiming hzm
+phnompenh|金边|Phnom Penh|柬埔寨|11.5564|104.9282|jinbian jb
+yangon|仰光|Yangon|缅甸|16.8409|96.1735|yangguang yg
+dhaka|达卡|Dhaka|孟加拉国|23.8103|90.4125|daka dk
+newdelhi|新德里|New Delhi|印度|28.6139|77.2090|xindeli xdl
+mumbai|孟买|Mumbai|印度|19.0760|72.8777|mengmai mm
+bangalore|班加罗尔|Bangalore|印度|12.9716|77.5946|banjialuoer bjle
+karachi|卡拉奇|Karachi|巴基斯坦|24.8607|67.0011|kalaqi klq
+lahore|拉合尔|Lahore|巴基斯坦|31.5204|74.3587|laheer lhe
+colombo|科伦坡|Colombo|斯里兰卡|6.9271|79.8612|kelunpo klp
+kathmandu|加德满都|Kathmandu|尼泊尔|27.7172|85.3240|jiademandou jdmd
+dubai|迪拜|Dubai|阿联酋|25.2048|55.2708|dibai db
+abudhabi|阿布扎比|Abu Dhabi|阿联酋|24.4539|54.3773|abuzhabi abzb
+doha|多哈|Doha|卡塔尔|25.2854|51.5310|duoha dh
+riyadh|利雅得|Riyadh|沙特阿拉伯|24.7136|46.6753|liyade lyd
+jerusalem|耶路撒冷|Jerusalem|以色列|31.7683|35.2137|yelusaleng ylsl
+telaviv|特拉维夫|Tel Aviv|以色列|32.0853|34.7818|telaweifu tlwf
+istanbul|伊斯坦布尔|Istanbul|土耳其|41.0082|28.9784|yisitanbuer ystbe
+tehran|德黑兰|Tehran|伊朗|35.6892|51.3890|deheilan dhl
+baghdad|巴格达|Baghdad|伊拉克|33.3152|44.3661|bageda bgd
+ulaanbaatar|乌兰巴托|Ulaanbaatar|蒙古|47.8864|106.9057|wulanbatuo wlbt
+almaty|阿拉木图|Almaty|哈萨克斯坦|43.2220|76.8512|alamutu almt
+tashkent|塔什干|Tashkent|乌兹别克斯坦|41.2995|69.2401|tashigan tsg
+tbilisi|第比利斯|Tbilisi|格鲁吉亚|41.7151|44.8271|dibilisi dbls
+london|伦敦|London|英国|51.5074|-0.1278|lundun ld
+paris|巴黎|Paris|法国|48.8566|2.3522|bali bl
+berlin|柏林|Berlin|德国|52.5200|13.4050|bolin bl
+munich|慕尼黑|Munich|德国|48.1351|11.5820|munihei mnh
+frankfurt|法兰克福|Frankfurt|德国|50.1109|8.6821|falankefu flkf
+rome|罗马|Rome|意大利|41.9028|12.4964|luoma lm
+milan|米兰|Milan|意大利|45.4642|9.1900|milan ml
+madrid|马德里|Madrid|西班牙|40.4168|-3.7038|madeli mdl
+barcelona|巴塞罗那|Barcelona|西班牙|41.3874|2.1686|basailuona bsln
+lisbon|里斯本|Lisbon|葡萄牙|38.7223|-9.1393|lisiben lsb
+amsterdam|阿姆斯特丹|Amsterdam|荷兰|52.3676|4.9041|amusitedan amstd
+brussels|布鲁塞尔|Brussels|比利时|50.8503|4.3517|bulusaier blse
+zurich|苏黎世|Zurich|瑞士|47.3769|8.5417|sulishi sls
+geneva|日内瓦|Geneva|瑞士|46.2044|6.1432|rineiwa rnw
+vienna|维也纳|Vienna|奥地利|48.2082|16.3738|weiyena wyn
+prague|布拉格|Prague|捷克|50.0755|14.4378|bulage blg
+warsaw|华沙|Warsaw|波兰|52.2297|21.0122|huasha hs
+budapest|布达佩斯|Budapest|匈牙利|47.4979|19.0402|budapeisi bdps
+athens|雅典|Athens|希腊|37.9838|23.7275|yadian yd
+stockholm|斯德哥尔摩|Stockholm|瑞典|59.3293|18.0686|sidegeermo sdgem
+oslo|奥斯陆|Oslo|挪威|59.9139|10.7522|aosilu asl
+copenhagen|哥本哈根|Copenhagen|丹麦|55.6761|12.5683|gebenhagen gbhg
+helsinki|赫尔辛基|Helsinki|芬兰|60.1699|24.9384|heerxinji hexj
+dublin|都柏林|Dublin|爱尔兰|53.3498|-6.2603|doubolin dbl
+moscow|莫斯科|Moscow|俄罗斯|55.7558|37.6173|mosike msk
+stpetersburg|圣彼得堡|Saint Petersburg|俄罗斯|59.9311|30.3609|shengbidebao sbdb
+kyiv|基辅|Kyiv|乌克兰|50.4501|30.5234|jifu jf
+bucharest|布加勒斯特|Bucharest|罗马尼亚|44.4268|26.1025|bujialeisite bjlst
+belgrade|贝尔格莱德|Belgrade|塞尔维亚|44.7866|20.4489|beiergelaide begld
+reykjavik|雷克雅未克|Reykjavik|冰岛|64.1466|-21.9426|leikeyaweike lkywk
+newyork|纽约|New York|美国|40.7128|-74.0060|niuyue ny
+losangeles|洛杉矶|Los Angeles|美国|34.0522|-118.2437|luoshanji lsj
+sanfrancisco|旧金山|San Francisco|美国|37.7749|-122.4194|jiujinshan jjs
+seattle|西雅图|Seattle|美国|47.6062|-122.3321|xiyatu xyt
+chicago|芝加哥|Chicago|美国|41.8781|-87.6298|zhijiage zjg
+boston|波士顿|Boston|美国|42.3601|-71.0589|boshidun bsd
+washington|华盛顿|Washington DC|美国|38.9072|-77.0369|huashengdun hsd
+miami|迈阿密|Miami|美国|25.7617|-80.1918|maiami mam
+lasvegas|拉斯维加斯|Las Vegas|美国|36.1699|-115.1398|lasiweijiasi lswjs
+houston|休斯敦|Houston|美国|29.7604|-95.3698|xiusidun xsd
+dallas|达拉斯|Dallas|美国|32.7767|-96.7970|dalasi dls
+denver|丹佛|Denver|美国|39.7392|-104.9903|danfu df
+honolulu|檀香山|Honolulu|美国|21.3069|-157.8583|tanxiangshan txs
+toronto|多伦多|Toronto|加拿大|43.6532|-79.3832|duolunduo dld
+vancouver|温哥华|Vancouver|加拿大|49.2827|-123.1207|wengehua wgh
+montreal|蒙特利尔|Montreal|加拿大|45.5017|-73.5673|mengtelier mtle
+calgary|卡尔加里|Calgary|加拿大|51.0447|-114.0719|kaerjiali kejl
+mexicocity|墨西哥城|Mexico City|墨西哥|19.4326|-99.1332|moxigecheng mxgc
+cancun|坎昆|Cancun|墨西哥|21.1619|-86.8515|kankun kk
+havana|哈瓦那|Havana|古巴|23.1136|-82.3666|hawana hwn
+panamacity|巴拿马城|Panama City|巴拿马|8.9824|-79.5199|banamacheng bnmc
+sanjosecr|圣何塞|San Jose|哥斯达黎加|9.9281|-84.0907|shenghesai shs
+santodomingo|圣多明各|Santo Domingo|多米尼加|18.4861|-69.9312|shengduomingge sdmg
+kingston|金斯敦|Kingston|牙买加|17.9714|-76.7936|jinsidun jsd
+guatemalacity|危地马拉城|Guatemala City|危地马拉|14.6349|-90.5069|weidimalacheng wdmlc
+saopaulo|圣保罗|Sao Paulo|巴西|-23.5505|-46.6333|shengbaoluo sbl
+riodejaneiro|里约热内卢|Rio de Janeiro|巴西|-22.9068|-43.1729|liyuereneilu lyrnl
+buenosaires|布宜诺斯艾利斯|Buenos Aires|阿根廷|-34.6037|-58.3816|buyinuosiailisi bynsals
+santiago|圣地亚哥|Santiago|智利|-33.4489|-70.6693|shengdiyage sdyg
+lima|利马|Lima|秘鲁|-12.0464|-77.0428|lima lm
+bogota|波哥大|Bogota|哥伦比亚|4.7110|-74.0721|bogeda bgd
+quito|基多|Quito|厄瓜多尔|-0.1807|-78.4678|jiduo jd
+montevideo|蒙得维的亚|Montevideo|乌拉圭|-34.9011|-56.1645|mengdeweideya mdwdy
+caracas|加拉加斯|Caracas|委内瑞拉|10.4806|-66.9036|jialajiasi jljs
+lapaz|拉巴斯|La Paz|玻利维亚|-16.4897|-68.1193|labasi lbs
+sydney|悉尼|Sydney|澳大利亚|-33.8688|151.2093|xini xn
+melbourne|墨尔本|Melbourne|澳大利亚|-37.8136|144.9631|moerben meb
+brisbane|布里斯班|Brisbane|澳大利亚|-27.4698|153.0251|bulisiban blsb
+perth|珀斯|Perth|澳大利亚|-31.9505|115.8605|posi ps
+adelaide|阿德莱德|Adelaide|澳大利亚|-34.9285|138.6007|adelaide adld
+auckland|奥克兰|Auckland|新西兰|-36.8485|174.7633|aokelan akl
+wellington|惠灵顿|Wellington|新西兰|-41.2866|174.7756|huilingdun hld
+christchurch|基督城|Christchurch|新西兰|-43.5321|172.6362|jiducheng jdc
+suva|苏瓦|Suva|斐济|-18.1416|178.4419|suwa sw
+portmoresby|莫尔兹比港|Port Moresby|巴布亚新几内亚|-9.4438|147.1803|moerzibigang mezbg
+guam|关岛|Guam|美国|13.4443|144.7937|guandao gd
+cairo|开罗|Cairo|埃及|30.0444|31.2357|kailuo kl
+capetown|开普敦|Cape Town|南非|-33.9249|18.4241|kaipudun kpd
+johannesburg|约翰内斯堡|Johannesburg|南非|-26.2041|28.0473|yuehanneisibao yhnsb
+nairobi|内罗毕|Nairobi|肯尼亚|-1.2864|36.8172|neiluobi nlb
+lagos|拉各斯|Lagos|尼日利亚|6.5244|3.3792|lagesi lgs
+accra|阿克拉|Accra|加纳|5.6037|-0.1870|akela akl
+casablanca|卡萨布兰卡|Casablanca|摩洛哥|33.5731|-7.5898|kasabulanka ksblk
+algiers|阿尔及尔|Algiers|阿尔及利亚|36.7538|3.0588|aerjier aeje
+tunis|突尼斯|Tunis|突尼斯|36.8065|10.1815|tunisi tns
+addisababa|亚的斯亚贝巴|Addis Ababa|埃塞俄比亚|9.0300|38.7400|yadesiyabeiba ydsybb
+darussalam|达累斯萨拉姆|Dar es Salaam|坦桑尼亚|-6.7924|39.2083|daleisisalamu dlsslm
+kinshasa|金沙萨|Kinshasa|刚果（金）|-4.4419|15.2663|jinshasa jss
+luanda|罗安达|Luanda|安哥拉|-8.8390|13.2894|luoanda lad
+harare|哈拉雷|Harare|津巴布韦|-17.8252|31.0335|halalei hll

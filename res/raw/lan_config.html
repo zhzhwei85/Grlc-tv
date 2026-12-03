@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>脱岗TV · 局域网设置</title>
+<style>
+:root{--bg:#0b0d12;--card:#151922;--line:#2a3140;--text:#f5f7fb;--muted:#9ca7ba;--accent:#5aa9ff;--ok:#43d17d;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:96px}
+header{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:920px;margin:auto}h1{font-size:20px;margin:0;letter-spacing:.02em}.status{font-size:13px;color:var(--muted);white-space:nowrap}
+nav{display:flex;gap:8px;max-width:920px;margin:12px auto 0}nav button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);padding:11px 14px;border-radius:12px;font:inherit;font-weight:600}nav button.active{background:var(--text);color:#11151c;border-color:var(--text)}
+main{max-width:920px;margin:18px auto;padding:0 18px}.panel[hidden]{display:none}.intro{color:var(--muted);font-size:14px;margin:0 0 18px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:0 0 16px;padding:18px}.card h2{font-size:18px;margin:0 0 4px}.card .desc{color:var(--muted);font-size:13px;margin:0 0 14px}
+.row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(180px,1.25fr);gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}.label{font-weight:600}.help{color:var(--muted);font-size:12px;margin-top:3px}.control{min-width:0}
+select,input[type=text],input[type=number]{width:100%;border:1px solid #394356;background:#0e121a;color:var(--text);border-radius:11px;padding:11px 12px;font:inherit;outline:none}select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(90,169,255,.15)}
+.city{position:relative}.city-results{position:absolute;z-index:4;top:calc(100% + 6px);left:0;right:0;max-height:300px;overflow-y:auto;overscroll-behavior:contain;background:#111620;border:1px solid #394356;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.48)}.city-results[hidden]{display:none}.city-results.above{top:auto;bottom:calc(100% + 6px)}.city-option{display:block;width:100%;padding:11px 13px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left;font:inherit}.city-option:last-child{border-bottom:0}.city-option:hover,.city-option:focus{background:#202736;outline:none}.city-option strong{display:block;font-size:16px}.city-option span{display:block;margin-top:1px;color:var(--muted);font-size:13px}.city-note{padding:13px;color:var(--muted);font-size:14px}
+.bool{display:flex;align-items:center;justify-content:flex-end;gap:10px;color:var(--muted)}.bool input{width:22px;height:22px;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:8px 11px;background:#10141c}.chip input{accent-color:var(--accent)}
+.widget{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.widget:first-child{border-top:0}.widget .grow{flex:1}.widget button,.mini{border:1px solid var(--line);background:#202736;color:var(--text);border-radius:9px;padding:7px 10px;font:inherit}.widget button:disabled{opacity:.35}
+.scene{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.scene:first-child{border-top:0}
+.dynamic-value{color:var(--muted);font-size:14px}.dynamic-actions{display:flex;flex-wrap:wrap;gap:8px}.danger{border-color:#7a353b;background:#351b22;color:#ffb4b4}.cache-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.cache-item:first-child{border-top:0}.cache-item .grow{flex:1;min-width:0}.cache-item small{display:block;color:var(--muted);margin-top:2px}.empty{color:var(--muted);padding:14px 0}.info-lines{color:var(--muted);font-size:14px}.info-lines p{margin:0 0 10px}.info-lines strong{color:var(--text)}
+.modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.7)}.modal[hidden]{display:none}.modal-card{width:min(720px,100%);max-height:calc(100vh - 36px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.55)}.modal-card h2{margin:0 0 12px;font-size:20px}.modal-body{color:var(--muted);font-size:14px}.modal-body>p:first-child{margin-top:0}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.modal-actions button{min-width:104px}.modal-actions .primary{width:auto}.qr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.qr-card{background:#10141c;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.qr-card img{display:block;width:100%;max-width:190px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px;margin:0 auto 9px}.qr-card small{display:block;color:var(--muted);margin-top:3px}.holiday-head,.holiday-row{display:grid;grid-template-columns:96px 72px 1fr;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}.holiday-head{color:var(--muted);font-size:12px}.holiday-row strong{color:var(--text)}.holiday-row span:last-child{color:#ffd08a}
+.savebar{position:fixed;z-index:6;left:0;right:0;bottom:0;background:rgba(11,13,18,.97);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}.saveinner{max-width:920px;margin:auto;display:flex;align-items:center;gap:12px}.saveinner .grow{flex:1;min-width:0}.primary{border:0;background:var(--accent);color:#07111d;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;white-space:nowrap}.primary:disabled{opacity:.45}.message{font-size:13px;color:var(--muted);white-space:pre-wrap}.message.ok{color:var(--ok)}.message.bad{color:var(--bad)}
+.drop{border:2px dashed #3a4355;border-radius:18px;padding:34px 18px;text-align:center;background:#111620}.drop strong{display:block;font-size:18px;margin-bottom:5px}.drop span{color:var(--muted);font-size:13px}.uploadactions{display:flex;gap:10px;margin-top:16px}.uploadactions .primary{flex:1}.fileinput{display:none}.progress{height:8px;background:#252d3b;border-radius:99px;overflow:hidden;margin-top:16px}.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}.log{margin-top:14px;color:var(--muted);font-size:14px;white-space:pre-wrap}.log.ok{color:var(--ok)}.log.bad{color:var(--bad)}
+.controlbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}.segmented{display:flex;gap:6px}.segmented button,.remote button,.toolbutton{border:1px solid var(--line);background:#202736;color:var(--text);border-radius:12px;padding:11px 14px;font:inherit;min-height:44px}.segmented button.active{background:var(--accent);color:#07111d;border-color:var(--accent)}.remote{max-width:430px;margin:14px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.remote button{font-size:18px;touch-action:manipulation;user-select:none}.remote button:active,.toolbutton:active{background:#33425b}.remote .wide{grid-column:span 3}.remote .pad{font-size:25px}.remote-extra{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.remote-extra .toolbutton{flex:1;min-width:104px}.touchpad{position:relative;width:100%;max-width:640px;aspect-ratio:16/9;margin:0 auto;border:1px solid #3a4355;border-radius:20px;background:#05070a;touch-action:none;user-select:none;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted)}.touchpad:before{content:'';position:absolute;width:74px;height:74px;border-radius:50%;border:1px solid #43506a;background:rgba(90,169,255,.08)}.touchpad.active{border-color:var(--accent)}.touchpad img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}.touchhint{position:absolute;bottom:12px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.62);font-size:13px;pointer-events:none}.mirrorbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 auto 12px;max-width:640px}.mirrorbar p{margin:0;color:var(--muted);font-size:13px}.statuslines{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.badge{border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:13px}.badge.on{color:var(--ok);border-color:#275a3c}.badge.off{color:#ffb4b4;border-color:#6d343b}.permissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.permission{border:1px solid var(--line);border-radius:13px;padding:13px;background:#111620}.permission strong{display:block;margin-bottom:3px}.permission p{margin:0 0 11px;color:var(--muted);font-size:13px}.permission button{width:100%}.breadcrumb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}.breadcrumb button{padding:7px 10px;min-height:36px}.filebrowser{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:13px 4px;border-top:1px solid var(--line)}.filebrowser .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.filebrowser small{display:block;color:var(--muted)}.filetools{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.filetools>*{flex:1;min-width:150px}.castcontrols{display:flex;flex-wrap:wrap;gap:9px}.castcontrols button{flex:1}.castprogress{width:100%;accent-color:var(--accent)}
+#controlPanel button{min-height:44px}#controlPanel input:not([type=range]):not([type=file]){min-height:44px}#controlPanel button:disabled,#controlPanel input:disabled{opacity:.4;cursor:not-allowed}.switch{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}.switch[aria-pressed=true]{border-color:#275a3c;color:var(--ok)}.actiongrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:9px;margin:12px 0}.actiongrid[hidden]{display:none}.control-section{margin-top:18px;padding-top:4px;border-top:1px solid var(--line)}.control-section h3{font-size:15px;margin:14px 0 10px}.touchpad.disabled{opacity:.45}.castmeta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}.castmeta strong{overflow-wrap:anywhere}.range-row{display:grid;grid-template-columns:64px minmax(0,1fr) 86px;gap:10px;align-items:center;margin:14px 0}.range-row output{color:var(--muted);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}.castcontrols button{min-height:44px}.filebrowser .name,.filebrowser .fileinfo{min-width:0}.filetitle{display:flex;align-items:center;gap:9px}.filetitle .name{flex:1;min-width:0}.file-select{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent)}.fileactions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.filebrowser a.mini{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.file-notice{color:var(--muted);font-size:14px;margin:10px 0}.file-notice.bad{color:var(--bad)}.file-notice.ok{color:var(--ok)}.file-selection{align-items:center;border:1px solid var(--line);border-radius:12px;background:#111620;padding:10px}.file-selection strong{margin-right:auto}.filetools[hidden]{display:none}.destination-list{display:grid;gap:8px;margin:12px 0;max-height:45vh;overflow:auto}.destination-item{width:100%;text-align:left;border:1px solid var(--line);background:#111620;color:var(--text);border-radius:11px;padding:12px 13px;font:inherit;min-height:44px}.destination-item:hover,.destination-item:focus{background:#202736;outline:none}.destination-file{color:var(--muted);padding:8px 4px;overflow-wrap:anywhere}.destination-path{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.control-network{white-space:normal}#controlPanel .progress{margin-top:12px}
+@media(max-width:620px){.row{grid-template-columns:1fr;gap:9px}.bool{justify-content:flex-start}.status{display:none}.card{padding:15px}.scene{grid-template-columns:1fr}.saveinner{align-items:stretch;flex-direction:column}.primary{width:100%}.widget{gap:7px}.widget button{padding:7px 9px}.qr-grid{grid-template-columns:1fr}.qr-card img{max-width:220px}.holiday-head,.holiday-row{grid-template-columns:78px 58px 1fr;gap:6px}.permissions{grid-template-columns:1fr}.remote{max-width:100%}.filebrowser{grid-template-columns:1fr}.filebrowser button,.filebrowser a.mini{width:100%}.fileactions{justify-content:stretch}.fileactions>*{flex:1 1 120px}.file-selection{align-items:stretch}.file-selection strong{width:100%}nav button{padding:10px 6px;font-size:14px}}
+.file-play{display:inline-flex;align-items:center}
+.dir-select{width:100%;background:#10141c;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:8px;font:inherit}
+.conflict-row{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.conflict-row:last-child{border-bottom:0}
+.conflict-row select{display:block;width:100%;margin-top:6px}
+.file-preview{width:100%;max-height:55vh;background:#000;margin:12px 0}
+</style>
+</head>
+<body>
+<header><div class="top"><h1>脱岗TV</h1><span id="status" class="status">正在连接电视…</span></div><nav><button id="tabSettings" class="active" type="button">设置</button><button id="tabUpload" type="button">上传图片 / 视频</button><button id="tabControl" type="button">控制</button></nav></header>
+<main>
+<section id="settingsPanel" class="panel"><p class="intro">修改电视上已有的设置。保存后立即应用；这里不提供卸载、隐藏应用或更改系统桌面的操作，视频缓存操作只作用于 脱岗TV。</p><div id="groups"></div></section>
+<section id="uploadPanel" class="panel" hidden><p class="intro">文件直接存入电视的 脱岗TV，不上传云端。单个文件小于 400 MB。</p><div class="card"><label class="drop" for="files"><strong>选择图片或视频</strong><span id="fileLabel">可多选 · JPG / PNG / WEBP / GIF / MP4 / MKV / MOV</span></label><input id="files" class="fileinput" type="file" accept="image/*,video/*" multiple><div class="uploadactions"><button id="send" class="primary" type="button" disabled>开始上传</button></div><div class="progress"><i id="bar"></i></div><div id="uploadLog" class="log">上传完成后，回到电视的「我的壁纸」选择使用。</div></div></section>
+<section id="controlPanel" class="panel" hidden>
+<p class="intro">在同一局域网内控制电视、播放 DLNA 媒体和管理已授权目录。</p>
+<div class="card">
+<h2>权限与状态</h2><p class="desc">所有操作仅通过当前局域网连接发送，不上传云端。</p>
+<div id="controlBadges" class="statuslines"></div><div id="controlAddress" class="info-lines"></div>
+<div class="permissions">
+<div class="permission"><strong>后台保持</strong><p>允许脱岗TV在后台保留服务。</p><button id="backgroundSwitch" class="toolbutton switch" type="button" data-control-action="background" aria-pressed="false">已关闭</button></div>
+<div class="permission"><strong>网页遥控</strong><p>允许本网页发送遥控指令。</p><button id="controlSwitch" class="toolbutton switch" type="button" data-control-action="control" aria-pressed="false">已关闭</button></div>
+<div class="permission"><strong>全电视控制</strong><p>需要系统无障碍权限，可控制其他应用。</p><button id="accessibilityButton" class="toolbutton" type="button" data-control-action="accessibility">开启无障碍</button></div>
+<div class="permission"><strong>文件访问</strong><p id="filePermissionText">选择电视上的接收目录并允许写入。</p><button id="chooseTreeButton" class="toolbutton" type="button" data-control-action="receive_tree">选择接收目录</button></div>
+<div class="permission"><strong>DLNA</strong><p>允许网页控制电视上的 DLNA 播放。</p><button id="dlnaSwitch" class="toolbutton switch" type="button" data-control-action="dlna" aria-pressed="false">已关闭</button></div>
+</div>
+<p id="controlNotice" class="message" role="status" aria-live="polite">正在读取控制状态…</p>
+</div>
+<div class="card">
+<h2>网页遥控</h2><p id="remoteHelp" class="desc">先开启网页遥控，再选择遥控范围。</p>
+<div class="controlbar"><div class="segmented"><button id="remoteApp" class="active" type="button" data-remote-scope="app">脱岗TV</button><button id="remoteGlobal" type="button" data-remote-scope="global">全电视</button></div></div>
+<div class="remote" aria-label="方向遥控">
+<button type="button" data-remote-action="up" data-app-action="nav.up" data-global-action="focus.up" aria-label="上">↑</button>
+<button type="button" data-remote-action="down" data-app-action="nav.down" data-global-action="focus.down" aria-label="下">↓</button>
+<button type="button" data-remote-action="menu" data-app-action="nav.menu" aria-label="菜单">菜单</button>
+<button type="button" data-remote-action="left" data-app-action="nav.left" data-global-action="focus.left" aria-label="左">←</button>
+<button type="button" data-remote-action="ok" data-app-action="nav.select" data-global-action="select" aria-label="确定">OK</button>
+<button type="button" data-remote-action="right" data-app-action="nav.right" data-global-action="focus.right" aria-label="右">→</button>
+<button type="button" data-remote-action="back" data-app-action="nav.back" data-global-action="back" class="wide">返回</button>
+<button type="button" data-remote-action="home" data-app-action="page.home" data-global-action="home" class="wide">主页</button>
+</div>
+<div id="appQuick" class="actiongrid">
+<button type="button" data-remote-action="apps" data-app-action="page.apps">应用</button>
+<button type="button" data-remote-action="settings" data-app-action="page.settings">设置</button>
+<button type="button" data-remote-action="media" data-app-action="page.media">媒体</button>
+</div>
+<div id="globalQuick" class="actiongrid" hidden>
+<button type="button" data-remote-action="recents" data-global-action="recents">最近任务</button>
+<button type="button" data-remote-action="notifications" data-global-action="notifications">通知</button>
+<button type="button" data-remote-action="quick_settings" data-global-action="quick_settings">快捷设置</button>
+<button type="button" data-remote-action="click" data-global-action="click">点击</button>
+<button type="button" data-remote-action="scroll_up" data-global-action="scroll.up">向上滚动</button>
+<button type="button" data-remote-action="scroll_down" data-global-action="scroll.down">向下滚动</button>
+</div>
+<div class="control-section"><h3>同屏触控</h3><div class="mirrorbar"><p id="mirrorHelp">先在电视上允许一次屏幕共享。</p><button id="mirrorButton" class="toolbutton" type="button" data-control-action="screen_mirror_toggle">开启同屏</button></div><div id="touchpad" class="touchpad" role="button" tabindex="0" aria-label="电视实时画面：轻触点击，滑动翻页"><img id="mirrorImage" alt="电视实时画面" hidden><span id="touchHint" class="touchhint">开启同屏后，可直接触碰电视画面</span></div><p class="desc" style="margin-top:10px">手指位置按电视屏幕比例映射；轻触点击，按住滑动。控制其他应用需要全电视控制权限。</p></div>
+</div>
+<div class="card">
+<h2>DLNA 播放</h2><p class="desc">控制电视上正在接收的 DLNA 媒体。</p>
+<div id="dlnaBadges" class="statuslines"></div><div class="castmeta"><strong id="dlnaTitle">暂无媒体</strong></div>
+<div class="castcontrols">
+<button type="button" data-dlna-action="play">播放</button><button type="button" data-dlna-action="pause">暂停</button><button type="button" data-dlna-action="stop">停止</button><button id="dlnaMute" type="button" data-dlna-action="mute">静音</button>
+</div>
+<div class="range-row"><label for="dlnaPosition">进度</label><input id="dlnaPosition" class="castprogress" type="range" min="0" max="1" value="0" step="1000"><output id="dlnaPositionText" for="dlnaPosition">00:00</output></div>
+<div class="range-row"><label for="dlnaVolume">音量</label><input id="dlnaVolume" type="range" min="0" max="100" value="0" step="1"><output id="dlnaVolumeText" for="dlnaVolume">0%</output></div>
+<p id="dlnaError" class="file-notice" role="status" aria-live="polite"></p>
+</div>
+<div class="card">
+<h2>文件浏览</h2><p class="desc">浏览电视可访问的存储位置，可播放、上传、删除、复制或移动文件。单个文件最大 5 GB，同名文件自动改名，不会覆盖。锁屏会暂停上传，亮屏后自动续传。</p>
+<p id="fileStatus" class="file-notice">正在读取文件权限…</p>
+<div id="fileSelectionTools" class="filetools file-selection" hidden><strong id="fileSelectionCount">已选 0 项</strong><button id="fileSelectAll" class="toolbutton" type="button">全选文件</button><button id="fileCopySelected" class="toolbutton" type="button" disabled>复制</button><button id="fileMoveSelected" class="toolbutton" type="button" disabled>移动</button><button id="fileDeleteSelected" class="toolbutton danger" type="button" disabled>删除</button><button id="fileClearSelection" class="toolbutton" type="button">取消选择</button></div>
+<div class="breadcrumb" id="fileBreadcrumb"></div><div id="fileList"><div class="empty">尚未读取目录。</div></div>
+<div class="filetools"><input id="mkdirName" type="text" placeholder="新文件夹名称" autocomplete="off" maxlength="120"><button id="mkdirButton" class="toolbutton" type="button">新建文件夹</button><button id="fileAuthorize" class="toolbutton" type="button" data-control-action="receive_tree">选择接收目录</button><button id="uploadFileButton" class="toolbutton" type="button">上传文件</button><input id="controlFile" class="fileinput" type="file"></div>
+<div class="progress"><i id="controlUploadBar"></i></div><p id="fileNotice" class="file-notice" role="status" aria-live="polite"></p><p id="fileMessage" class="file-notice" role="status" aria-live="polite"></p><div class="progress" aria-label="复制移动进度"><i id="fileTransferBar"></i></div><p id="fileTransferStatus" class="file-notice" role="status" aria-live="polite"></p>
+</div>
+</section>
+</main>
+<div id="fileDestination" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="fileDestinationTitle"><h2 id="fileDestinationTitle">选择目标位置</h2><div id="fileDestinationPath" class="destination-path"></div><div id="fileDestinationConflicts"></div><div id="fileDestinationList" class="destination-list"></div><div class="modal-actions"><button id="fileDestinationCancel" class="mini" type="button">取消</button><button id="fileDestinationGo" class="primary" type="button">复制到这里</button></div></div></div>
+<div id="savebar" class="savebar"><div class="saveinner"><div class="grow"><div id="message" class="message">电视端设置与网页保持同步。</div></div><button id="save" class="primary" type="button" disabled>保存并应用</button></div></div>
+<div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><div id="modalBody" class="modal-body"></div><div id="modalActions" class="modal-actions"></div></div></div>
+<script>
+'use strict';
+var state=null,revision=0,busy=false,dirty={},optionTimers={};
+var activeTab='settings',controlState=null,controlTimer=null,controlAbort=null,controlBusy=false,controlNoticeShown=false,remoteScope='app',pendingAccessibility=false,controlReturned=false,fileCurrent=null,fileTrail=[],fileRequest=0,fileSelection=new Set(),fileDestinationState=null,touchGesture=null,seekDragging=false,volumeDragging=false,mirrorTimer=null,mirrorBusy=false,mirrorUrl=null,mirrorGeneration=0;
+var $=function(id){return document.getElementById(id)};
+function tab(name){var settings=name==='settings',control=name==='control';activeTab=name;$('settingsPanel').hidden=!settings;$('uploadPanel').hidden=name!=='upload';$('controlPanel').hidden=!control;$('tabSettings').classList.toggle('active',settings);$('tabUpload').classList.toggle('active',name==='upload');$('tabControl').classList.toggle('active',control);$('savebar').hidden=!settings;if(control)startControlPolling();else stopControlPolling();if(name==='upload')$('message').textContent='上传只使用当前局域网连接。';}
+$('tabSettings').onclick=function(){tab('settings')};$('tabUpload').onclick=function(){tab('upload')};$('tabControl').onclick=function(){tab('control')};
+function message(text,kind){$('message').textContent=text;$('message').className='message'+(kind?' '+kind:'');}
+function markDirty(target){var field=target.closest&&target.closest('[data-key]');if(field)dirty[field.dataset.key]=true;}
+$('groups').addEventListener('input',function(e){markDirty(e.target);});$('groups').addEventListener('change',function(e){markDirty(e.target);});$('groups').addEventListener('click',function(e){markDirty(e.target);});
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+function formatBytes(n){n=Number(n)||0;if(n>=1073741824)return(n/1073741824).toFixed(1)+' GB';if(n>=1048576)return Math.max(0,Math.floor(n/1048576))+' MB';if(n>=1024)return(n/1024).toFixed(n>=10240?0:1)+' KB';return n+' B';}
+function button(label,kind,fn){var b=el('button',kind||'mini',label);b.type='button';b.onclick=fn;return b;}
+function headerStatus(){var about=state&&state.status&&state.status.about;$('status').textContent='已连接 · 脱岗TV '+((about&&about.version)||'');}
+var modalReturn=null;
+function closeModal(){var back=modalReturn;modalReturn=null;$('modal').hidden=true;$('modalBody').textContent='';$('modalActions').textContent='';document.body.style.overflow='';if(back&&back.focus)back.focus();}
+function openModal(title,body,actions){if(modalReturn)closeModal();modalReturn=document.activeElement;$('modalTitle').textContent=title;$('modalBody').textContent='';$('modalBody').appendChild(body);$('modalActions').textContent='';var buttons=[];actions.forEach(function(a){var b=button(a.label,a.kind==='danger'?'danger':'mini',function(){if(a.onClick)a.onClick();});$('modalActions').appendChild(b);buttons.push(b);});$('modal').hidden=false;document.body.style.overflow='hidden';if(buttons[0])buttons[0].focus();return closeModal;}
+$('modal').addEventListener('pointerdown',function(e){if(e.target===$('modal'))closeModal();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('modal').hidden){e.preventDefault();closeModal();}});
+function infoModal(title,lines){var body=el('div','info-lines');lines.forEach(function(x){var p=el('p');if(x[0])p.appendChild(el('strong',null,x[0]));p.appendChild(document.createTextNode(x[1]));body.appendChild(p);});openModal(title,body,[{label:'完成',onClick:closeModal}]);}
+function actionAllowed(){if(busy)return false;if(Object.keys(dirty).length){message('请先保存或刷新页面，再操作视频缓存。','bad');return false;}return true;}
+function confirmAction(title,text,label,fn){openModal(title,el('p',null,text),[{label:'取消',onClick:closeModal},{label:label,kind:'danger',onClick:function(){closeModal();fn();}}]);}
+async function runAction(action,id,permanent){if(!actionAllowed())return;busy=true;$('save').disabled=true;message('正在处理…');try{var r=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,id:id||'',permanent:!!permanent})});var data=await r.json();if(data.state){state=data.state;revision=state.revision;await render();headerStatus();}if(!r.ok)throw Error(data.error||'操作失败');message(data.message||'操作已完成。','ok');}catch(e){message(e.message||'操作失败，请检查网络后重试。','bad');}finally{busy=false;$('save').disabled=false;}}
+function cacheList(items,empty,restore){var body=el('div');if(!items.length){body.appendChild(el('div','empty',empty));return body;}items.forEach(function(x){var row=el('div','cache-item'),grow=el('div','grow'),actions=el('div','dynamic-actions');grow.appendChild(el('div','label',x.title));grow.appendChild(el('small',null,formatBytes(x.bytes)));if(restore){actions.appendChild(button('恢复','mini',function(){confirmAction('恢复视频','恢复「'+x.title+'」？之后会按正常规则下载。','恢复',function(){runAction('restore_video',x.id,false);});}));}else{actions.appendChild(button('仅本次','mini',function(){confirmAction('删除视频','仅删除「'+x.title+'」本次缓存？之后可能再次下载。','删除',function(){runAction('delete_video',x.id,false);});}));actions.appendChild(button('永久移除','mini danger',function(){confirmAction('永久移除','不再下载「'+x.title+'」，并删除本次缓存？可在「已移除的视频」中恢复。','永久移除',function(){runAction('delete_video',x.id,true);});}));}row.appendChild(grow);row.appendChild(actions);body.appendChild(row);});return body;}
+function showDeleteVideos(){if(!actionAllowed())return;var cache=(state.status&&state.status.cache)||{},items=cache.downloaded||[];openModal('删除已下载视频',cacheList(items,'没有已下载的视频。',false),[{label:'完成',onClick:closeModal}]);}
+function showHiddenVideos(){if(!actionAllowed())return;var cache=(state.status&&state.status.cache)||{},items=cache.hidden||[];openModal('已移除的视频',cacheList(items,'没有永久移除的视频。',true),[{label:'完成',onClick:closeModal}]);}
+function showClearCache(){if(!actionAllowed())return;var cache=(state.status&&state.status.cache)||{};confirmAction('清空视频缓存','将删除全部已下载视频和未完成的下载文件。当前占用：'+(cache.summary||'无缓存')+'。清理后五分钟内不会立即补回。','清空缓存',function(){runAction('clear_cache','',false);});}
+function showStorage(){var status=state.status||{},cache=status.cache||{},storage=status.storage||{};var lines=[['视频缓存：',(cache.downloaded||[]).length+' 条 · '+formatBytes(cache.bytes)],['缓存上限：',cache.cap||'—'],['磁盘剩余：',(storage.summary||'—')],['', '超出上限或空间不足时，自动删除最久未播放的视频。']];if(cache.off)lines.push(['','网络视频缓存已关闭。']);else if(storage.small)lines.push(['','8G 及以下分区自动使用 1080p。']);if((cache.downloaded||[]).length===0&&Number(cache.bytes)>0)lines.push(['','缓存里还有未完成文件、其他清晰度或残留文件，因此会显示 0 条但仍占空间。']);infoModal('占用明细',lines);}
+function showSupport(){var body=el('div'),p=el('p',null,'请支持作者（自愿）。脱岗TV 是免费没有广告的电视应用，如果你喜欢，请赞助支持作者。'),grid=el('div','qr-grid');body.appendChild(p);[['qr_wx_pay','微信收款码','扫码后输入金额即可'],['qr_ali_pay','支付宝收款码','扫码后输入金额即可'],['qr_wx_tip','微信赞赏码','金额随意，都是一份心意']].forEach(function(x){var card=el('div','qr-card'),img=el('img');img.src='/api/qr?name='+encodeURIComponent(x[0]);img.alt=x[1];card.appendChild(img);card.appendChild(el('div','label',x[1]));card.appendChild(el('small',null,x[2]));card.appendChild(el('small',null,'打开对应应用 → 扫一扫'));grid.appendChild(card);});body.appendChild(grid);openModal('支持作者',body,[{label:'完成',onClick:closeModal}]);}
+function showAbout(){var about=(state.status&&state.status.about)||{};infoModal('关于脱岗',[['版本：',about.version||'—'],['作者：',about.author||'贡如拉姆'],['',about.description||'脱岗TV是为Android TV设计的简洁电视桌面应用，没有广告，隐私保护，所有设置都留在这台电视机上。']]);}
+async function showHolidays(){var body=el('div');body.appendChild(el('p',null,'正在读取节日…'));openModal('节日预览',body,[{label:'完成',onClick:closeModal}]);try{var r=await fetch('/api/options?kind=holidays&q=');if(!r.ok)throw Error();var data=await r.json();body.textContent='';body.appendChild(el('p',null,data.note||'未来三个日历月'));var items=data.items||[];if(!items.length){body.appendChild(el('div','empty','这三个月里没有查到节日。'));return;}var head=el('div','holiday-head');head.appendChild(el('span',null,'日期'));head.appendChild(el('span',null,'星期'));head.appendChild(el('span',null,'节假日'));body.appendChild(head);items.forEach(function(x){var row=el('div','holiday-row');row.appendChild(el('strong',null,x.date));row.appendChild(el('span',null,x.weekday));row.appendChild(el('span',null,x.name));body.appendChild(row);});}catch(e){body.textContent='';body.appendChild(el('div','empty','节日读取失败，请稍后重试。'));}}
+async function reloadLanMenu(body){try{var r=await fetch('/api/control/state',{cache:'no-store'});var data=await r.json();if(!r.ok||data.ok===false)throw Error(data.error||'状态读取失败');controlState=data;renderLanMenu(body);}catch(e){body.textContent='';body.appendChild(el('div','empty',e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'状态读取失败。')));}}
+async function lanMenuConfigure(action,enabled,body){try{await controlFetch('/api/control/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope:'configure',action:action,enabled:enabled})});await reloadLanMenu(body);}catch(e){body.textContent='';body.appendChild(el('div','empty',e.message||'设置未更新。'));}}
+function openControlAction(action,done){if(action==='receive_tree'){chooseReceiveDirectory(done);return;}closeModal();tab('control');sendConfigure(action);}
+async function chooseReceiveDirectory(done){
+ if(controlBusy){controlNotice('正在读取电视状态，请稍后再试。','bad');return;}
+ setControlBusy(true);controlNotice('正在读取可用目录…');
+  var body=el('div'),saving=false,rootItems=[];
+  function message(text,bad){body.textContent='';var p=el('p','desc'+(bad?' bad':''),text);body.appendChild(p);}
+  function choose(item){
+   if(saving)return;saving=true;body.querySelectorAll('button').forEach(function(n){n.disabled=true;});
+   message('正在切换到 '+item.name+'…');
+   controlFetch('/api/files/receive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({handle:item.handle})}).then(function(){
+    if(!done)closeModal();fileCurrent=null;fileTrail=[];fileRequest++;
+    return refreshControlState();
+   }).then(function(){return loadFiles('');}).then(function(){
+    if(done)done();else controlNotice('接收目录已切换为 '+item.name+'。','ok');
+   }).catch(function(e){saving=false;message(e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'目录切换失败，请重试。'),true);});
+  }
+  function showRoots(){
+   if(saving)return;
+   body.textContent='';
+   body.appendChild(el('p','desc','逐级选择内部存储或其他存储位置的子文件夹，不会打开或切换电视画面。'));
+   if(!rootItems.length)body.appendChild(el('div','empty','没有可用的存储目录，请先在电视端授权。'));
+   rootItems.forEach(function(item){var b=button(item.name+(item.current?'（当前）':''),'mini',function(){if(!saving)browse([{handle:item.handle,name:item.name}]);});b.disabled=item.writable===false;body.appendChild(b);});
+  }
+ async function browse(trail){
+  if(saving)return;message('正在读取目录…');
+  try{
+   var current=trail[trail.length-1],data=await controlFetch('/api/files/list?dir='+encodeURIComponent(current.handle));
+   body.textContent='';
+   body.appendChild(el('p','desc','路径：'+trail.map(function(x){return x.name;}).join(' / ')));
+   body.appendChild(el('p','desc','在列表中选择文件夹：点「进入文件夹」继续浏览，点「选择选中文件夹」直接设为接收目录；文件不可选。'));
+   var entries=data.items||[],list=el('select','dir-select');
+   list.size=Math.min(10,Math.max(4,entries.length||4));
+   if(!entries.length){var empty=el('option',null,'（此目录为空）');empty.disabled=true;list.appendChild(empty);}
+   entries.forEach(function(item){
+    var opt=el('option',null,(item.dir?'[文件夹] ':'[文件] ')+item.name+(item.dir?'':'（不可选）'));
+    opt.value=item.handle;if(!item.dir)opt.disabled=true;list.appendChild(opt);
+   });
+   function selectedFolder(){
+    var opt=list.options[list.selectedIndex];
+    if(!opt||!opt.value||opt.disabled)return null;
+    var picked=null;entries.forEach(function(item){if(item.handle===opt.value)picked=item;});
+    return picked&&picked.dir?picked:null;
+   }
+   body.appendChild(list);
+   var bar=el('div','dynamic-actions');
+   bar.appendChild(button('进入文件夹','mini',function(){
+    var picked=selectedFolder();
+    if(!picked){controlNotice('请先在列表中选择一个文件夹。','bad');return;}
+    browse(trail.concat([{handle:picked.handle,name:picked.name}]));
+   }));
+   bar.appendChild(button('选择选中文件夹','primary',function(){
+    var picked=selectedFolder();
+    if(!picked){controlNotice('请先在列表中选择一个文件夹。','bad');return;}
+    choose(picked);
+   }));
+   bar.appendChild(button('选择当前目录','mini',function(){choose({handle:data.dir,name:data.name||current.name});}));
+   if(trail.length>1)bar.appendChild(button('返回上一级','mini',function(){browse(trail.slice(0,-1));}));
+   bar.appendChild(button('切换存储位置','mini',showRoots));
+   body.appendChild(bar);
+   if(list.options.length)list.selectedIndex=0;
+  }catch(e){message(e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'目录读取失败，请重试。'),true);}
+ }
+  try{
+   var data=await controlFetch('/api/files/roots');rootItems=data.items||[];
+   if(!rootItems.length){showRoots();openModal('选择接收目录',body,[{label:'取消',onClick:closeModal}]);return;}
+   var start=rootItems.filter(function(item){return item.name==='内部存储';})[0]
+    ||rootItems.filter(function(item){return item.current;})[0]||rootItems[0];
+   await browse([{handle:start.handle,name:start.name}]);
+   openModal('选择接收目录',body,[{label:'取消',onClick:closeModal}]);
+  }catch(e){controlNotice(e.message||'存储位置读取失败。','bad');}
+  finally{setControlBusy(false);}
+ }
+function renderLanMenu(body){
+ body.textContent='';var file=(controlState&&controlState.file)||{},authorized=!!file.authorized,writable=!!file.writable,writeEnabled=!!file.writeEnabled;
+ var accessibility=controlState.accessibility?'已授权':(controlState.accessibilitySettingsAvailable?'未授权':'未找到授权入口');
+ var mirror=controlState.screenMirror?'已开启':(controlState.screenMirrorSupported===false?'固件不支持':'关闭');
+ body.appendChild(dynamicRow('后台保持',controlState.background?'打开':'关闭',[['切换','mini',function(){lanMenuConfigure('background',!controlState.background,body);}]]));
+ body.appendChild(dynamicRow('手机电脑控制',controlState.controlEnabled?'打开':'关闭',[['切换','mini',function(){lanMenuConfigure('control',!controlState.controlEnabled,body);}]]));
+ body.appendChild(dynamicRow('接收文件',writeEnabled?'打开':(authorized&&writable?'关闭':'未选择目录'),[[writeEnabled?'关闭':(authorized&&writable?'打开':'选择目录'),'mini',function(){if(!authorized||!writable)openControlAction('receive_tree',function(){openModal('手机与局域网',body,[{label:'完成',onClick:closeModal}]);reloadLanMenu(body);});else lanMenuConfigure('file_write',!writeEnabled,body);}]]));
+ body.appendChild(dynamicRow('接收目录',authorized?(file.label||'已授权目录'):'未选择',[['选择','mini',function(){openControlAction('receive_tree',function(){openModal('手机与局域网',body,[{label:'完成',onClick:closeModal}]);reloadLanMenu(body);});}]]));
+ body.appendChild(dynamicRow('DLNA 媒体接收',controlState.dlnaEnabled?'打开':'关闭',[['切换','mini',function(){lanMenuConfigure('dlna',!controlState.dlnaEnabled,body);}]]));
+ body.appendChild(dynamicRow('全电视控制',accessibility,[['打开设置','mini',function(){openControlAction('accessibility');}]]));
+ if(controlState.screenMirrorSupported!==false)body.appendChild(dynamicRow('同屏触控',mirror,[[controlState.screenMirror?'停止':'开启','mini',function(){openControlAction('screen_mirror_toggle');}]]));
+ else body.appendChild(dynamicRow('同屏触控',mirror,[]));
+ body.appendChild(dynamicRow('访问地址',(controlState.address||location.hostname||'—')+(controlState.port?':'+controlState.port:''),[['查看','mini',function(){infoModal('访问地址',[['地址：',(controlState.address||location.hostname||'—')+(controlState.port?':'+controlState.port:'')],['','手机或电脑浏览器打开此地址，选择「控制」。仅同一局域网可用，不需要账号。']]);}]]));
+}
+async function showLanMenu(){var body=el('div');body.appendChild(el('p','desc','电视端和手机端在各自页面选择目录，不会互相跳转。'));openModal('手机与局域网',body,[{label:'完成',onClick:closeModal}]);await reloadLanMenu(body);}
+function dynamicRow(label,value,actions){var r=el('div','row'),l=el('div'),c=el('div','control');l.appendChild(el('div','label',label));c.appendChild(el('div','dynamic-value',value));if(actions){var box=el('div','dynamic-actions');actions.forEach(function(a){box.appendChild(button(a[0],a[1]||'mini',a[2]));});c.appendChild(box);}r.appendChild(l);r.appendChild(c);return r;}
+function renderDynamic(field,card){var status=state.status||{},wallpapers=status.wallpapers||{},cache=status.cache||{},storage=status.storage||{};if(field.key==='vid_cap'){card.appendChild(dynamicRow('删除已下载视频',(cache.downloaded||[]).length+' 条',[['选择','mini',showDeleteVideos]]));card.appendChild(dynamicRow('清空缓存',cache.summary||'无缓存',[['清空','danger',showClearCache]]));card.appendChild(dynamicRow('已移除的视频',(cache.hidden||[]).length+' 条',[['恢复','mini',showHiddenVideos]]));card.appendChild(dynamicRow('占用明细',formatBytes(cache.bytes),[['查看','mini',showStorage]]));card.appendChild(dynamicRow('存储空间 · 剩余',storage.summary||'—',[['明细','mini',showStorage]]));}else if(field.key==='boot_start'){card.appendChild(dynamicRow('手机与局域网','控制 · 文件 · 同屏',[['打开','mini',showLanMenu]]));card.appendChild(dynamicRow('节日预览','未来三个日历月',[['预览','mini',showHolidays]]));card.appendChild(dynamicRow('支持作者','自愿赞助',[['查看','mini',showSupport]]));card.appendChild(dynamicRow('关于脱岗','版本 '+(status.about&&status.about.version||'—'),[['查看','mini',showAbout]]));}}
+function choiceControl(field,value){var s=el('select');s.dataset.key=field.key;s.dataset.type=field.type;field.choices.forEach(function(c){var o=el('option',null,c.label);o.value=c.value;s.appendChild(o);});s.value=String(value);return s;}
+function row(field,control){var r=el('div','row'),l=el('div'),c=el('div','control');l.appendChild(el('div','label',field.label));if(field.help)l.appendChild(el('div','help',field.help));c.appendChild(control);r.appendChild(l);r.appendChild(c);return r;}
+function cityControl(field,value){var wrap=el('div','city'),input=el('input'),list=el('div','city-results');input.type='text';input.dataset.key=field.key;input.dataset.type=field.type;input.dataset.id=value||'';input.value=(state.labels&&state.labels[field.key])||value||'';input.placeholder='输入城市名搜索';input.autocomplete='off';input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');list.id='list-'+field.key;input.setAttribute('aria-controls',list.id);list.hidden=true;var request=0;function close(){request++;list.dataset.token=String(request);clearTimeout(optionTimers[field.key]);list.hidden=true;input.setAttribute('aria-expanded','false');}function place(){var rect=input.getBoundingClientRect(),below=Math.max(120,innerHeight-rect.bottom-88),above=Math.max(120,rect.top-8),height=Math.min(300,list.scrollHeight);list.classList.toggle('above',below<height&&above>below);list.style.maxHeight=(list.classList.contains('above')?above:below)+'px';}function choose(city){input.dataset.id=city.id;input.value=city.label;close();input.dispatchEvent(new Event('change',{bubbles:true}));}input.addEventListener('input',function(){input.dataset.id='';clearTimeout(optionTimers[field.key]);var token=++request;list.dataset.token=String(token);list.hidden=false;list.textContent='正在搜索…';input.setAttribute('aria-expanded','true');optionTimers[field.key]=setTimeout(function(){loadOptions(field.key==='weather2_city'?'city2':'city',input.value,list,token,choose,place);},180);});input.addEventListener('focus',function(){if(!input.value)loadOptions(field.key==='weather2_city'?'city2':'city','',list,++request,choose,place);});input.addEventListener('keydown',function(e){if(e.key==='Escape'){close();input.blur();}else if(e.key==='ArrowDown'&&!list.hidden){e.preventDefault();var first=list.querySelector('.city-option');if(first)first.focus();}else if(e.key==='Enter'&&!list.hidden){e.preventDefault();var selected=list.querySelector('.city-option');if(selected)selected.click();}});list.addEventListener('keydown',function(e){var options=Array.from(list.querySelectorAll('.city-option')),index=options.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();options[(index+(e.key==='ArrowDown'?1:-1)+options.length)%options.length].focus();}else if(e.key==='Escape'){close();input.focus();}});wrap.appendChild(input);wrap.appendChild(list);list._place=place;list._close=close;return wrap;}
+function closeCityLists(except){document.querySelectorAll('.city-results').forEach(function(list){if(list!==except&&list._close)list._close();});}
+document.addEventListener('pointerdown',function(e){var city=e.target.closest&&e.target.closest('.city');closeCityLists(city&&city.querySelector('.city-results'));});
+window.addEventListener('resize',function(){document.querySelectorAll('.city-results:not([hidden])').forEach(function(list){if(list._place)list._place();});});
+function capText(mb){mb=Number(mb);return mb>=1024?(mb/1024).toFixed(1)+' GB':mb+' MB';}
+function capControl(field,value){var wrap=el('div'),s=choiceControl(field,'auto'),n=el('input');wrap.dataset.key=field.key;wrap.dataset.type=field.type;delete s.dataset.key;delete s.dataset.type;n.type='number';n.min=64;n.max=8192;n.step=1;n.value=64;n.hidden=true;var custom=!field.choices.some(function(c){return c.value===String(value);});if(custom)n.value=value;var o=el('option',null,custom?'自定义 · '+capText(value):'自定义…');o.value='custom';var off=Array.from(s.options).find(function(x){return x.value==='off';});s.insertBefore(o,off||null);s.value=custom?'custom':String(value);function sync(){var yes=s.value==='custom';n.hidden=!yes;s.hidden=yes;}s.onchange=sync;sync();wrap.appendChild(s);wrap.appendChild(n);return wrap;}
+function widgetsControl(field,values){var wrap=el('div'),list=el('div');wrap.dataset.key='widget_order';wrap.dataset.type='widgets';list.id='widgetList';var order=values.widget_order||[],off=values.widget_off||[],available={house:!!(state.capabilities&&state.capabilities.house),inputs:!!(state.capabilities&&state.capabilities.inputs)};function draw(){list.textContent='';order.forEach(function(id,i){var w=el('div','widget'),up=el('button','mini','↑'),down=el('button','mini','↓'),check=el('input'),grow=el('label','grow');check.type='checkbox';check.checked=off.indexOf(id)<0&&available[id]!==false;check.disabled=available[id]===false;check.dataset.widget=id;check.title=check.disabled?'当前不可用，保持关闭':'';check.onchange=function(){dirty.widget_order=true;};grow.appendChild(check);grow.appendChild(document.createTextNode(' '+fieldLabel(id)+(check.disabled?' · 当前不可用':'')));up.disabled=i===0;down.disabled=i===order.length-1;up.onclick=function(){if(i>0){order.splice(i-1,0,order.splice(i,1)[0]);dirty.widget_order=true;draw();}};down.onclick=function(){if(i<order.length-1){order.splice(i+1,0,order.splice(i,1)[0]);dirty.widget_order=true;draw();}};w.appendChild(up);w.appendChild(down);w.appendChild(grow);list.appendChild(w);});}draw();wrap.appendChild(list);return wrap;}
+async function loadOptions(kind,q,list,token,choose,place){list.dataset.token=String(token);list.hidden=false;list.previousElementSibling.setAttribute('aria-expanded','true');list.setAttribute('role','listbox');list.textContent='正在搜索…';try{var r=await fetch('/api/options?kind='+encodeURIComponent(kind)+'&q='+encodeURIComponent(q));if(!r.ok)throw Error();var data=await r.json();if(String(token)!==list.dataset.token)return;var items=data.items||[];list.textContent='';if(!items.length){list.appendChild(el('div','city-note','没有找到相关城市。'));place();return;}items.forEach(function(x){var o=el('button','city-option');o.type='button';o.dataset.id=x.id;o.setAttribute('role','option');var split=x.label.indexOf(' · ');o.appendChild(el('strong',null,split<0?x.label:x.label.slice(0,split)));if(split>=0)o.appendChild(el('span',null,x.label.slice(split+3)));o.onclick=function(){choose(x);};list.appendChild(o);});place();}catch(e){if(String(token)===list.dataset.token){list.textContent='';list.appendChild(el('div','city-note','城市读取失败，请稍后重试。'));place();}}}
+async function scenesControl(field,value){var wrap=el('div');wrap.dataset.key=field.key;wrap.dataset.type=field.type;wrap.textContent='正在读取场景…';try{var r=await fetch('/api/options?kind=scenes&q=');if(!r.ok)throw Error();var data=await r.json();wrap.textContent='';var scenes=data.scenes||[],apps=data.apps||[];if(!scenes.length){wrap.appendChild(el('div','help','请先打开一次首页，让 脱岗TV 从 House Control TV 读取你的场景。'));return wrap;}value=value||{};scenes.forEach(function(scene){var row=el('div','scene'),s=el('select'),saved=Object.prototype.hasOwnProperty.call(value,scene.id),current=saved?value[scene.id]:(scene.id==='movie'?'com.netflix.ninja':'');s.dataset.scene=scene.id;s.dataset.saved=saved?'1':'0';s.appendChild(new Option('无 — 留在首页',''));apps.forEach(function(a){s.appendChild(new Option(a.label,a.id));});s.value=apps.some(function(a){return a.id===current})?current:'';s.onchange=function(){s.dataset.touched='1';};row.appendChild(el('div','label',scene.label));row.appendChild(s);wrap.appendChild(row);});}catch(e){wrap.textContent='场景读取失败，请刷新页面。';}return wrap;}
+function fieldLabel(id){var w=(state.meta.widgets||[]).find(function(x){return x.value===id});return w?w.label:id;}
+async function render(){
+ var root=$('groups');root.textContent='';dirty={};$('save').disabled=true;
+ var status=state.status||{},wallpapers=status.wallpapers||{},cache=status.cache||{};
+ for(var gi=0;gi<state.meta.groups.length;gi++){
+  var group=state.meta.groups[gi],card=el('section','card');card.appendChild(el('h2',null,group.label));card.appendChild(el('p','desc',group.id==='system'?'开机自动启动只会在系统完成启动后打开 脱岗TV，不更改默认桌面或系统参数。':'保存后只应用本次改动的项目。'));
+  for(var fi=0;fi<group.fields.length;fi++){
+   var f=group.fields[fi],v=state.values[f.key],control;
+   if(f.type==='bool'){
+    control=el('label','bool');var c=el('input');c.type='checkbox';c.checked=!!v;c.dataset.key=f.key;c.dataset.type=f.type;control.appendChild(c);control.appendChild(document.createTextNode(v?'已打开':'已关闭'));c.onchange=function(){this.nextSibling.textContent=this.checked?'已打开':'已关闭';};
+   }else if(f.type==='choice'||f.type==='int'){
+    control=choiceControl(f,v);if(f.key==='wallpaper'&&state.wallpaperLabel!=='内置壁纸'){var current=el('option',null,'当前：'+state.wallpaperLabel);current.value='';control.insertBefore(current,control.firstChild);control.value='';}
+   }else if(f.type==='list'){
+    control=el('div','chips');control.dataset.key=f.key;control.dataset.type=f.type;f.choices.forEach(function(x){var l=el('label','chip'),c=el('input'),label=x.label;if(f.key==='wp_src'){var n=Number(wallpapers[x.value])||0;label+=' · '+(x.value==='video'&&cache.off?'已关闭':n+' '+(x.value==='builtin'||x.value==='online'?'张':'个'));}c.type='checkbox';c.value=x.value;c.checked=(v||[]).indexOf(x.value)>=0;l.appendChild(c);l.appendChild(document.createTextNode(label));control.appendChild(l);});
+   }else if(f.type==='cap')control=capControl(f,v);
+   else if(f.type==='city'||f.type==='city2')control=cityControl(f,v);
+   else if(f.type==='widgets')control=widgetsControl(f,state.values);
+   else if(f.type==='scenes')control=await scenesControl(f,v);
+   else{control=el('input');control.type='text';control.dataset.key=f.key;control.dataset.type=f.type;control.value=v||'';control.maxLength=24;}
+   card.appendChild(row(f,control));renderDynamic(f,card);
+  }
+  root.appendChild(card);
+ }
+ if(!busy)$('save').disabled=false;
+}
+function collect(){var out={};document.querySelectorAll('[data-key]').forEach(function(n){var key=n.dataset.key,type=n.dataset.type;if(type==='bool')out[key]=n.checked;else if(type==='list'){var a=[];n.querySelectorAll('input:checked').forEach(function(c){a.push(c.value)});out[key]=a;}else if(type==='cap'){var s=n.querySelector('select'),num=n.querySelector('input[type=number]');out[key]=s.value==='custom'?Number(num.value):s.value;}else if(type==='widgets'){var order=[];n.querySelectorAll('.widget').forEach(function(w){order.push(w.querySelector('input').dataset.widget)});out[key]=order;}else if(type==='scenes'){var map={};n.querySelectorAll('select[data-scene]').forEach(function(s){if(s.dataset.touched||s.value||(s.dataset.saved==='1'&&s.value===''))map[s.dataset.scene]=s.value});out[key]=map;}else if(type==='city'||type==='city2')out[key]=n.dataset.id||'';else if(type==='int')out[key]=Number(n.value);else out[key]=n.value;});if(out.widget_order){out.widget_off=[];document.querySelectorAll('#widgetList input[data-widget]').forEach(function(c){if(!c.checked&&(!c.disabled||(state.values.widget_off||[]).indexOf(c.dataset.widget)>=0))out.widget_off.push(c.dataset.widget)});}return out;}
+function changed(){var all=collect(),out={};Object.keys(dirty).forEach(function(key){if(key==='widget_order'){out.widget_order=all.widget_order;out.widget_off=all.widget_off;}else out[key]=all[key];});return out;}
+async function load(){try{var r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error();state=await r.json();revision=state.revision;await render();headerStatus();message('电视端设置与网页保持同步。');}catch(e){$('status').textContent='连接失败';message('无法连接电视，请确认 脱岗TV 正在前台，且手机与电视在同一局域网。','bad');}}
+$('save').onclick=async function(){if(!state||busy)return;var patch=changed();if(!Object.keys(patch).length){message('没有需要保存的修改。');return;}busy=true;$('save').disabled=true;message('正在保存…');try{var r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseRevision:revision,dirty:Object.keys(patch),settings:patch})});var data=await r.json();if(r.status===409){if(data.state){state=data.state;revision=state.revision;await render();}headerStatus();message(data.error||'设置已变化，请确认后重试。','bad');}else if(!r.ok)throw Error(data.error||'保存失败');else{state=data.state||data;revision=state.revision;await render();headerStatus();message(data.error||'已保存并应用到电视。','ok');}}catch(e){message('保存失败，请检查网络后重试。','bad');}finally{busy=false;$('save').disabled=false;}};
+$('files').onchange=function(){$('send').disabled=!$('files').files.length;$('fileLabel').textContent=$('files').files.length?$('files').files.length+' 个文件已选':'可多选 · 单个文件小于 400 MB';};
+$('send').onclick=async function(){if(!$('files').files.length)return;$('send').disabled=true;var files=Array.from($('files').files),done=0,failed=0,total=files.reduce(function(n,f){return n+f.size},0),sent=0;for(var i=0;i<files.length;i++){var file=files[i];$('uploadLog').textContent='正在上传 '+(i+1)+'/'+files.length+'：'+file.name;try{var r=await fetch('/upload?name='+encodeURIComponent(file.name),{method:'POST',body:file});if(!r.ok)throw Error(await r.text());done++;sent+=file.size;}catch(e){failed++;$('uploadLog').textContent=file.name+' 失败：'+(e.message||'请确认手机和电视在同一网络。');$('uploadLog').className='log bad';} $('bar').style.width=Math.round((i+1)/files.length*100)+'%';} $('uploadLog').className='log '+(failed?'bad':'ok');$('uploadLog').textContent='完成：成功 '+done+' 个'+(failed?'，失败 '+failed+' 个':'')+'。回到电视的「我的壁纸」选择使用。';$('files').value='';$('send').disabled=false;$('fileLabel').textContent='可多选 · 单个文件小于 400 MB';};
+var CONTROL_NETWORK_ERROR='无法连接电视，请确认脱岗TV正在运行且手机与电视在同一局域网';
+function controlVisible(){return activeTab==='control'&&!document.hidden;}
+function stopControlPolling(){clearInterval(controlTimer);controlTimer=null;if(controlAbort)controlAbort.abort();controlAbort=null;stopMirrorPolling();}
+function startControlPolling(){if(!controlVisible()||controlTimer)return;var returned=controlReturned;controlReturned=false;refreshControlState(returned);controlTimer=setInterval(refreshControlState,2000);}
+async function refreshControlState(allowPending){
+ if(!controlVisible())return;
+ if(controlAbort)controlAbort.abort();
+ var controller=new AbortController();controlAbort=controller;
+ try{
+  var r=await fetch('/api/control/state',{cache:'no-store',signal:controller.signal});
+  var data=await r.json();if(!r.ok||data.ok===false)throw Error(data.error||'控制状态读取失败');
+  if(!controlVisible()||controlAbort!==controller)return;
+  var previousAccessibility=!!(controlState&&controlState.accessibility);
+  var previousFile=controlState&&controlState.file,wasAuthorized=!!(previousFile&&previousFile.authorized),wasWriteEnabled=!!(previousFile&&previousFile.writeEnabled),oldLabel=previousFile&&previousFile.label;
+  controlState=data;var file=controlState.file||{},authorized=!!file.authorized,writeEnabled=!!file.writeEnabled;
+  $('status').textContent='已连接 · 脱岗TV '+((state&&state.status&&state.status.about&&state.status.about.version)||'');
+  if(!controlNoticeShown){controlNoticeShown=true;controlNotice('控制服务已连接。','ok');}
+  if(authorized&&(!wasAuthorized||wasWriteEnabled!==writeEnabled||oldLabel!==file.label)){fileCurrent=null;fileTrail=[];fileRequest++;renderFileList();loadFiles('');}
+  if(!authorized&&wasAuthorized){fileRequest++;fileCurrent=null;fileTrail=[];renderFileList();}
+  if(pendingAccessibility&&controlState.accessibility&&(!previousAccessibility||allowPending)){pendingAccessibility=false;controlNotice('全电视控制已启用。','ok');}
+  renderControlState();
+ }catch(e){
+  if(e.name==='AbortError'||!controlVisible()||controlAbort!==controller)return;
+  $('status').textContent='连接失败';controlNotice(CONTROL_NETWORK_ERROR,'bad');$('fileStatus').textContent=CONTROL_NETWORK_ERROR;$('fileStatus').className='file-notice bad';
+ }finally{if(controlAbort===controller)controlAbort=null;}
+}
+document.addEventListener('visibilitychange',function(){if(activeTab!=='control')return;if(document.hidden){controlReturned=true;stopControlPolling();}else startControlPolling();});
+function badge(parent,label,on){var b=el('span','badge '+(on?'on':'off'),label);parent.appendChild(b);}
+function numberValue(value,fallback){if(value==null||value==='')return fallback;var n=Number(value);return Number.isFinite(n)?n:fallback;}
+function controlNotice(text,kind){$('controlNotice').textContent=text;$('controlNotice').className='message control-network'+(kind?' '+kind:'');}
+function remoteAvailable(){return !!(controlState&&controlState.controlEnabled&&(remoteScope==='app'?controlState.appReady:controlState.accessibility));}
+function renderAvailability(){
+ var ready=!!(controlState&&controlState.controlEnabled),appReady=ready&&!!controlState.appReady,globalReady=ready&&!!controlState.accessibility;
+ $('controlPanel').querySelectorAll('button,input').forEach(function(n){n.disabled=controlBusy;});
+ $('mirrorButton').disabled=controlBusy||!(controlState&&controlState.screenMirrorSupported!==false);
+ $('accessibilityButton').disabled=controlBusy;
+ $('remoteApp').disabled=controlBusy||!appReady;$('remoteGlobal').disabled=controlBusy||!globalReady;
+ $('controlPanel').querySelectorAll('[data-remote-action]').forEach(function(n){n.disabled=controlBusy||!remoteAvailable();});
+ $('touchpad').classList.toggle('disabled',controlBusy||!(controlState&&controlState.screenMirror));$('touchpad').setAttribute('aria-disabled',String(controlBusy||!(controlState&&controlState.screenMirror)));
+ var dlna=controlState&&controlState.dlna||{},dlnaReady=!!(controlState&&controlState.dlnaEnabled&&dlnaHasMedia(dlna));
+ $('controlPanel').querySelectorAll('[data-dlna-action]').forEach(function(n){n.disabled=controlBusy||!dlnaReady;});
+ $('dlnaPosition').disabled=controlBusy||!dlnaReady||numberValue(dlna.durationMs,0)<=0;$('dlnaVolume').disabled=controlBusy||!dlnaReady;
+ var file=controlState&&controlState.file||{},canWrite=!!file.authorized&&!!file.writeEnabled;
+ $('mkdirName').disabled=controlBusy||!canWrite;$('mkdirButton').disabled=controlBusy||!canWrite;$('uploadFileButton').disabled=controlBusy||!canWrite;$('controlFile').disabled=controlBusy||!canWrite;
+ $('fileBreadcrumb').querySelectorAll('button').forEach(function(n){n.disabled=controlBusy||!file.authorized;});
+ $('fileList').querySelectorAll('[data-file-dir]').forEach(function(n){n.disabled=controlBusy||!file.authorized;});
+ $('fileList').querySelectorAll('[data-file-delete]').forEach(function(n){n.disabled=controlBusy||!canWrite;});
+ $('fileList').querySelectorAll('[data-file-copy],[data-file-move]').forEach(function(n){n.disabled=controlBusy||!canWrite;});
+ renderFileSelection();
+}
+function dlnaHasMedia(dlna){var transport=String(dlna.transportState||'').toUpperCase();return !!dlna.currentTitle||!!dlna.currentUri||(!!transport&&transport!=='IDLE'&&transport!=='NO_MEDIA_PRESENT'&&transport!=='STOPPED')||numberValue(dlna.durationMs,0)>0;}
+function dlnaMessage(value){if(!value)return '';if(typeof value==='string')return value;if(value.message)return String(value.message);try{return JSON.stringify(value);}catch(e){return String(value);}}
+function stopMirrorPolling(){mirrorGeneration++;clearInterval(mirrorTimer);mirrorTimer=null;}
+async function mirrorFrame(){
+ if(mirrorBusy||!controlVisible()||!controlState||!controlState.screenMirror)return;
+ mirrorBusy=true;var generation=mirrorGeneration;
+ try{
+  var r=await fetch('/api/control/frame?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error();var blob=await r.blob();
+  if(generation!==mirrorGeneration||!controlVisible()||!controlState||!controlState.screenMirror)return;
+  var url=URL.createObjectURL(blob),image=$('mirrorImage'),previous=mirrorUrl;
+  image.onload=function(){image.hidden=false;if(previous)URL.revokeObjectURL(previous);};image.onerror=function(){URL.revokeObjectURL(url);};image.src=url;mirrorUrl=url;
+ }catch(e){if(generation===mirrorGeneration&&controlVisible())$('mirrorHelp').textContent='正在等待电视画面…';}
+ finally{mirrorBusy=false;}
+}
+function syncMirrorPolling(){
+ var on=!!(controlState&&controlState.screenMirror),supported=!!(controlState&&controlState.screenMirrorSupported!==false);stopMirrorPolling();
+ $('mirrorButton').textContent=on?'停止同屏':(supported?'开启同屏':'固件不支持');
+ $('mirrorHelp').textContent=on?(controlState.accessibility?'实时画面 · 可直接触碰电视界面':'实时画面 · 跨应用操作需要无障碍'):(supported?'先在电视上允许一次屏幕共享。':'电视系统未提供屏幕捕获授权入口，无法开启实时同屏。');
+ $('touchHint').textContent=on?'轻触点击 · 滑动翻页':(supported?'开启同屏后，可直接触碰电视画面':'此固件无法提供实时画面');
+ if(!on){$('mirrorImage').hidden=true;if(mirrorUrl){URL.revokeObjectURL(mirrorUrl);mirrorUrl=null;}$('mirrorImage').removeAttribute('src');return;}
+ if(controlState.accessibility){remoteScope='global';$('remoteApp').classList.remove('active');$('remoteGlobal').classList.add('active');$('appQuick').hidden=true;$('globalQuick').hidden=false;}
+ if(controlVisible()){mirrorFrame();mirrorTimer=setInterval(mirrorFrame,700);}
+}
+function formatTime(ms){ms=Math.max(0,numberValue(ms,0));var seconds=Math.floor(ms/1000),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60),rest=seconds%60;return(hours?hours+':':'')+String(minutes).padStart(2,'0')+':'+String(rest).padStart(2,'0');}
+function renderControlState(){
+ if(!controlState){renderAvailability();return;}
+ var file=controlState.file||{},dlna=controlState.dlna||{};
+ $('controlBadges').textContent='';badge($('controlBadges'),'服务 '+(controlState.service?'运行中':'未连接'),!!controlState.service);badge($('controlBadges'),'后台 '+(controlState.background?'开启':'关闭'),!!controlState.background);badge($('controlBadges'),'遥控 '+(controlState.controlEnabled?'开启':'关闭'),!!controlState.controlEnabled);badge($('controlBadges'),'脱岗TV '+(controlState.appReady?'就绪':'未就绪'),!!controlState.appReady);badge($('controlBadges'),'无障碍 '+(controlState.accessibility?'已启用':(controlState.accessibilitySettingsAvailable?'未启用':'无标准入口')),!!controlState.accessibility);badge($('controlBadges'),'同屏 '+(controlState.screenMirror?'已开启':(controlState.screenMirrorSupported===false?'固件不支持':'关闭')),!!controlState.screenMirror);badge($('controlBadges'),'文件 '+(file.authorized?(file.writeEnabled?'可写':'只读'):'未授权'),!!file.authorized&&!!file.writeEnabled);badge($('controlBadges'),'DLNA '+(controlState.dlnaEnabled?'开启':'关闭'),!!controlState.dlnaEnabled);
+ $('controlAddress').textContent='电视地址：'+(controlState.address||location.hostname||'—')+(controlState.port?' · 端口 '+controlState.port:'');
+ [['backgroundSwitch',!!controlState.background],['controlSwitch',!!controlState.controlEnabled],['dlnaSwitch',!!controlState.dlnaEnabled]].forEach(function(x){$(x[0]).textContent=x[1]?'已开启':'已关闭';$(x[0]).setAttribute('aria-pressed',String(x[1]));});
+ $('accessibilityButton').textContent=controlState.accessibility?'已启用 · 打开系统设置':(controlState.accessibilitySettingsAvailable?'开启无障碍':'未找到标准入口 · 打开设置');
+ $('filePermissionText').textContent=file.authorized?(file.label||'已授权目录')+' · '+(file.writeEnabled?'允许写入':'未允许写入'):'选择电视上的接收目录并允许写入。';
+ $('chooseTreeButton').textContent=file.authorized?'更换接收目录':'选择接收目录';$('fileAuthorize').textContent=file.authorized?'更换接收目录':'选择接收目录';
+ $('remoteApp').classList.toggle('active',remoteScope==='app');$('remoteGlobal').classList.toggle('active',remoteScope==='global');$('appQuick').hidden=remoteScope!=='app';$('globalQuick').hidden=remoteScope!=='global';
+ $('remoteHelp').textContent=!controlState.controlEnabled?'网页遥控已关闭，请在上方开启。':remoteScope==='global'?(controlState.accessibility?'可控制当前电视屏幕上的其他应用。':(controlState.accessibilitySettingsAvailable?'全电视控制需要先启用系统无障碍权限。':'此固件没有标准无障碍设置入口，请在电视设置中查找；若没有则无法启用。')):(controlState.appReady?'仅控制脱岗TV，不影响其他应用。':'脱岗TV尚未就绪，请打开电视端应用。');
+ $('controlPanel').querySelectorAll('[data-remote-action]').forEach(function(n){var action=n.dataset[remoteScope==='app'?'appAction':'globalAction'];n.hidden=!action;});
+ renderDlna();renderFileAccess();renderAvailability();syncMirrorPolling();
+}
+function renderDlna(){
+ var dlna=controlState.dlna||{},media=dlnaHasMedia(dlna),duration=Math.max(0,numberValue(dlna.durationMs,0)),position=Math.min(Math.max(0,numberValue(dlna.positionMs,0)),duration||Number.MAX_SAFE_INTEGER),volume=Math.min(100,Math.max(0,numberValue(dlna.volume,0)));
+ $('dlnaBadges').textContent='';badge($('dlnaBadges'),controlState.dlnaEnabled?'DLNA 已开启':'DLNA 已关闭',!!controlState.dlnaEnabled);badge($('dlnaBadges'),media?'有媒体':'暂无媒体',media);if(dlna.transportState)badge($('dlnaBadges'),'状态 '+dlna.transportState,media);
+ $('dlnaTitle').textContent=dlna.currentTitle||(media?'正在播放 DLNA 媒体':'暂无媒体');
+ if(!seekDragging){$('dlnaPosition').max=String(Math.max(1,duration));$('dlnaPosition').value=String(position);$('dlnaPositionText').textContent=formatTime(position)+(duration?' / '+formatTime(duration):'');}
+ if(!volumeDragging){$('dlnaVolume').value=String(volume);$('dlnaVolumeText').textContent=Math.round(volume)+'%';}
+ $('dlnaMute').textContent=dlna.muted?'取消静音':'静音';$('dlnaError').textContent=dlnaMessage(dlna.error);
+}
+function renderFileAccess(){
+ var file=controlState&&controlState.file||{},authorized=!!file.authorized,writeEnabled=!!file.writeEnabled;
+ $('fileStatus').className='file-notice '+(authorized?(writeEnabled?'ok':'bad'):'bad');
+ $('fileStatus').textContent=!authorized?'尚未授权文件目录，请选择接收目录并允许写入。':writeEnabled?'接收目录：'+(file.label||'已授权目录')+' · 下方列出该目录内的文件和文件夹。':'目录已授权，但未开启写入。请重新选择并允许写入后上传。';
+}
+function fileTypeLabel(item){
+ if(item.dir)return '文件夹';
+ var mime=String(item.mime||'').toLowerCase();
+ if(mime.indexOf('video/')===0)return '视频';
+ if(mime.indexOf('image/')===0)return '图片';
+ if(mime.indexOf('audio/')===0)return '音频';
+ return '文件';
+}
+function renderFileList(){
+ var root=$('fileBreadcrumb'),list=$('fileList');root.textContent='';list.textContent='';
+ if(!controlState||!controlState.file||!controlState.file.authorized){list.appendChild(el('div','empty','请先选择接收目录。'));return;}
+ if(!fileCurrent){list.appendChild(el('div','empty','正在读取目录…'));return;}
+ var back=button('← 上级','mini',function(){if(fileTrail.length){var parent=fileTrail.pop();loadFiles(parent.dir);}});back.disabled=!fileTrail.length||controlBusy;root.appendChild(back);
+ var home=button('根目录','mini',function(){fileTrail=[];loadFiles('');});home.disabled=controlBusy;root.appendChild(home);
+ fileTrail.forEach(function(item,i){var b=button(item.name,'mini',function(){fileTrail=fileTrail.slice(0,i);loadFiles(item.dir);});b.disabled=controlBusy;root.appendChild(b);});root.appendChild(el('span','badge',fileCurrent.name||'当前目录'));
+ var items=Array.isArray(fileCurrent.items)?fileCurrent.items.slice():[];items.sort(function(a,b){return(Number(!!b.dir)-Number(!!a.dir))||String(a.name||'').localeCompare(String(b.name||''),'zh-CN');});
+ if(!items.length){list.appendChild(el('div','empty','这个目录是空的。'));return;}
+ items.forEach(function(item){
+  var row=el('div','filebrowser'),info=el('div','fileinfo');
+  if(!item.dir){var select=el('input','file-select');select.type='checkbox';select.checked=fileSelection.has(item.handle);select.setAttribute('aria-label','选择 '+item.name);select.addEventListener('change',function(){if(select.checked)fileSelection.add(item.handle);else fileSelection.delete(item.handle);renderFileSelection();});info.appendChild(select);}
+  info.appendChild(el('div','label name',item.name||'未命名'));var detail=item.dir?'文件夹':formatBytes(item.size)+' · '+fileTypeLabel(item);info.appendChild(el('small',null,detail));row.appendChild(info);
+  var actions=el('div','fileactions');
+  if(item.dir){var open=button('打开','mini',function(){var current=fileCurrent||{dir:'',name:'根目录'};fileTrail.push({dir:current.dir||'',name:current.name||'根目录'});loadFiles(item.handle);});open.dataset.fileDir='1';open._handle=item.handle;actions.appendChild(open);}
+  else{
+   var play=button('播放','mini file-play',function(){openFilePlayer(item);});play.dataset.filePlay='1';play._handle=item.handle;actions.appendChild(play);
+   var external=button('外部播放','mini',function(){shareFileLink(item);});external.dataset.fileExternal='1';external._handle=item.handle;actions.appendChild(external);
+   var copy=button('复制','mini',function(){openFileDestination(item.handle,'copy');});copy.dataset.fileCopy='1';copy._handle=item.handle;copy.disabled=controlBusy||!fileWriteAllowed();actions.appendChild(copy);
+   var move=button('移动','mini',function(){openFileDestination(item.handle,'move');});move.dataset.fileMove='1';move._handle=item.handle;move.disabled=controlBusy||!fileWriteAllowed();actions.appendChild(move);
+  }
+  var del=button('删除','mini danger',function(){confirmDeleteFile(item);});del.dataset.fileDelete='1';del._handle=item.handle;del.disabled=controlBusy||!fileWriteAllowed();actions.appendChild(del);
+  row.appendChild(actions);list.appendChild(row);
+ });
+ renderFileSelection();
+ renderAvailability();
+}
+function fileWriteAllowed(){return !!(controlState&&controlState.file&&controlState.file.authorized&&controlState.file.writeEnabled);}
+function fileContentUrl(handle){return '/api/files/content?handle='+encodeURIComponent(handle||'');}
+function openFilePlayer(item){
+ var body=el('div'),video=el('video','file-preview');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=fileContentUrl(item.handle);body.appendChild(video);
+ var note=el('p','file-notice','若手机不能解码此格式，可选择外部播放器。');body.appendChild(note);
+ function stop(){video.pause();video.removeAttribute('src');video.load();}
+ function closePlayer(){stop();closeModal();}
+ function fail(){note.textContent='手机无法播放此格式。请关闭后选择“外部播放器”，或直接选择“在电视播放”。';note.className='file-notice bad';}
+ openModal('播放 · '+(item.name||'文件'),body,[{label:'关闭',onClick:closePlayer},{label:'外部播放器',onClick:function(){shareFileLink(item);}},{label:'在电视播放',onClick:function(){stop();playOnTv(item,body);}}]);
+ video.addEventListener('error',fail);
+ video.addEventListener('play',function(){note.textContent='正在手机播放。';note.className='file-notice ok';});
+ var promise=video.play();if(promise&&promise.catch)promise.catch(function(){});
+}
+async function playOnTv(item,body){
+ var note=body.querySelector('.file-notice');
+ try{await controlFetch('/api/files/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({handle:item.handle})});closeModal();setFileMessage('已请求电视播放：'+item.name,true);}
+ catch(e){if(note){note.textContent=e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'电视播放失败。');note.className='file-notice bad';}}
+}
+async function shareFileLink(item){
+ var url=new URL(fileContentUrl(item.handle),location.href).href;
+ try{if(navigator.share){await navigator.share({title:item.name,url:url});return;}if(navigator.clipboard){await navigator.clipboard.writeText(url);setFileMessage('播放链接已复制，可粘贴到 VLC 等播放器。',true);return;}setFileMessage(url,true);}
+ catch(e){if(e.name!=='AbortError')setFileMessage(e.message||'无法分享播放链接。',false);}
+}
+function selectedItems(){return (fileCurrent&&Array.isArray(fileCurrent.items)?fileCurrent.items:[]).filter(function(item){return fileSelection.has(item.handle);});}
+function setFileMessage(text,ok){$('fileMessage').textContent=text||'';$('fileMessage').className='file-notice'+(text?(ok?' ok':' bad'):'');}
+function renderFileSelection(){
+ var items=selectedItems(),count=items.length,tools=$('fileSelectionTools');tools.hidden=!count;
+ $('fileSelectionCount').textContent='已选 '+count+' 项';
+ $('fileCopySelected').disabled=controlBusy||!fileWriteAllowed();$('fileMoveSelected').disabled=controlBusy||!fileWriteAllowed();$('fileDeleteSelected').disabled=controlBusy||!fileWriteAllowed();
+ $('fileList').querySelectorAll('.file-select').forEach(function(n){n.disabled=controlBusy;});
+}
+function clearFileSelection(){fileSelection.clear();renderFileSelection();}
+function openFileDestination(sources,mode){
+ if(!fileWriteAllowed()||controlBusy)return;
+ var handles=Array.isArray(sources)?sources:[sources];if(!handles.length)return;
+ fileDestinationState={mode:mode,handles:handles,handle:'',path:'正在读取存储位置…',items:[],trail:[],busy:true,reviewed:false,conflicts:[]};$('fileDestinationConflicts').textContent='';
+ $('fileDestinationTitle').textContent=mode==='move'?'移动到':'复制到';$('fileDestinationGo').textContent=mode==='move'?'移动到这里':'复制到这里';$('fileDestinationGo').disabled=true;$('fileDestinationPath').textContent='正在读取存储位置…';$('fileDestinationList').textContent='';$('fileDestination').hidden=false;document.body.style.overflow='hidden';$('fileDestinationCancel').focus();loadFileRoots();
+}
+async function loadFileRoots(){
+ var token=(fileDestinationState||{}).token=Math.random().toString(36);var state=fileDestinationState;
+ try{
+  var data=await controlFetch('/api/files/roots');if(fileDestinationState!==state||state.token!==token)return;
+  state.roots=data.items||[];state.items=state.roots.map(function(root){return {name:root.name||root.id,dir:true,root:true,handle:root.handle,writable:root.writable};});
+  state.handle='';state.path='选择电视或外接存储';state.busy=false;renderFileDestination();
+ }catch(e){if(fileDestinationState!==state||state.token!==token)return;state.busy=false;state.path=e.message||'存储位置读取失败';renderFileDestination();}
+}
+function destinationItem(item){
+ var b=button('','destination-item');b.type='button';b.dataset.fileDestination='1';
+ b.appendChild(el('div',null,(item.root?'存储位置 · ':'')+(item.name||'未命名')));
+ b.appendChild(el('small','destination-path',item.writable===false?'只读，不能作为目标':(item.size!=null?formatBytes(item.size):'')));
+ if(item.writable===false)b.disabled=true;else b.addEventListener('click',function(){enterFileDestination(item);});
+ return b;
+}
+function enterFileDestination(item){
+ if(!fileDestinationState||fileDestinationState.busy||item.writable===false)return;
+ if(item.root){fileDestinationState.trail.push({dir:'',name:'存储位置'});loadFileDestination(item.handle,item.name);return;}
+ var current={dir:fileDestinationState.handle,name:fileDestinationState.name||fileDestinationState.path};fileDestinationState.trail.push(current);loadFileDestination(item.handle,item.name);
+}
+async function loadFileDestination(handle,name){
+ var state=fileDestinationState;if(!state)return;var token=state.token=Math.random().toString(36);state.busy=true;$('fileDestinationGo').disabled=true;$('fileDestinationPath').textContent='正在读取…';$('fileDestinationList').textContent='';
+ try{var data=await controlFetch('/api/files/list?dir='+encodeURIComponent(handle));if(fileDestinationState!==state||state.token!==token)return;state.handle=data.dir==null?handle:String(data.dir);state.name=data.name||name;state.path=(state.trail.length?' / ':'')+state.trail.map(function(part){return part.name||'根目录';}).concat([state.name||name||'根目录']).join(' / ');state.items=Array.isArray(data.items)?data.items.filter(function(item){return item.dir;}):[];state.busy=false;renderFileDestination();}
+ catch(e){if(fileDestinationState!==state||state.token!==token)return;state.busy=false;setFileMessage(e.message||'目标目录读取失败。',false);state.items=[];state.trail.pop();renderFileDestination();}
+}
+function renderFileDestination(){
+ var state=fileDestinationState;if(!state)return;$('fileDestinationPath').textContent=state.path||'';$('fileDestinationList').textContent='';$('fileDestinationConflicts').textContent='';
+ if(state.busy){$('fileDestinationList').appendChild(el('div','empty','正在读取…'));}
+ else if(!state.items.length){$('fileDestinationList').appendChild(el('div','empty','没有可进入的子文件夹，可直接复制到这里。'));}
+ else state.items.forEach(function(item){$('fileDestinationList').appendChild(destinationItem(item));});
+ var up=button('← 上级','mini');up.type='button';up.disabled=state.busy||!state.trail.length;up.addEventListener('click',function(){if(!state.busy&&state.trail.length){var parent=state.trail.pop();state.handle=parent.dir;state.name=parent.name;state.path=(state.trail.length?' / ':'')+state.trail.map(function(part){return part.name||'根目录';}).concat([parent.name||'根目录']).join(' / ');state.items=state.trail.length?[]:(state.roots||[]).map(function(root){return {name:root.name||root.id,dir:true,root:true,id:root.id,handle:root.handle,writable:root.writable};});if(!state.trail.length)state.path='选择电视或外接存储';renderFileDestination();}});$('fileDestinationList').appendChild(up);
+ $('fileDestinationGo').disabled=state.busy;
+}
+function renderFileConflicts(){
+ var state=fileDestinationState,box=$('fileDestinationConflicts');box.textContent='';if(!state||!state.conflicts.length)return;
+ box.appendChild(el('p','file-notice','发现 '+state.conflicts.length+' 个同名项目。已对比文件大小和 SHA-256；完全相同的文件建议跳过，不同的建议保留两份。'));
+ state.conflicts.forEach(function(item){
+  var row=el('div','conflict-row');
+  row.appendChild(el('strong',null,item.name||'未命名'));
+  if(item.error)row.appendChild(el('div','file-notice bad','对比失败，将保留两份：'+(item.error==='denied'?'没有读取权限':item.error)));
+  else row.appendChild(el('small',null,(item.identical?'内容完全相同':'内容不同或目标不是文件')+' · '+formatBytes(item.size)+' / '+formatBytes(item.targetSize)));
+  if(!item.error){
+   var select=el('select');select.setAttribute('aria-label','同名处理 '+(item.name||''));
+   [['both','保留两份（自动改名）'],['skip','跳过，保留目标已有文件']].forEach(function(option){var o=el('option',null,option[1]);o.value=option[0];select.appendChild(o);});
+   select.value=item.identical?'skip':'both';select.disabled=state.busy;
+   select.onchange=function(){state.choices=state.choices||{};state.choices[item.handle]=select.value;};
+   row.appendChild(select);
+  }
+  box.appendChild(row);
+ });
+}
+async function submitFileDestination(){
+ var state=fileDestinationState;if(!state||state.busy||controlBusy)return;
+ if(!state.reviewed){
+  state.busy=true;$('fileDestinationGo').disabled=true;setFileMessage('正在对比同名文件…',true);
+  try{var checked=await controlFetch('/api/files/conflicts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:state.handles,destination:state.handle})});state.conflicts=checked.conflicts||[];state.reviewed=true;state.busy=false;renderFileDestination();renderFileConflicts();if(state.conflicts.length){$('fileDestinationGo').textContent='确认并'+(state.mode==='move'?'移动':'复制');return;}}
+  catch(e){state.busy=false;setFileMessage(e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'同名对比失败。'),false);renderFileDestination();return;}
+ }
+ setControlBusy(true);$('fileDestinationGo').disabled=true;setFileMessage('正在准备'+(state.mode==='move'?'移动':'复制')+'…',true);
+ try{
+  var started=await controlFetch('/api/files/transfer/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:state.handles,destination:state.handle,mode:state.mode,choices:state.choices||{}})});
+  closeFileDestination();
+  var modeName=state.mode==='move'?'移动':'复制',statusFailures=0;
+  while(true){
+   await new Promise(function(resolve){setTimeout(resolve,350);});
+   var data;
+   try{data=await controlFetch('/api/files/transfer/status?id='+encodeURIComponent(started.id));statusFailures=0;}
+   catch(e){
+    statusFailures++;
+    if(statusFailures<5){setFileMessage('正在重新连接进度…',true);continue;}
+    setFileMessage(e.message==='not found'?'任务状态已过期，无法读取最终结果；已刷新目录，请核对文件。':'进度连接中断，电视端任务可能仍在继续；已刷新目录，请核对文件。',false);
+    $('fileTransferStatus').textContent='电视端后台任务：'+started.id;
+    await loadFiles(fileCurrent.dir||'');return;
+   }
+   var index=Math.max(0,Number(data.fileIndex)||0),count=Math.max(1,Number(data.fileCount)||state.handles.length),copied=Number(data.copied)||0,total=Number(data.total)||0,fraction=total>0?Math.min(1,copied/total):0;
+   var percent=Math.round(((index+fraction)/count)*100);
+   $('fileTransferBar').style.width=percent+'%';
+   $('fileTransferStatus').textContent='正在'+modeName+'第 '+(index+1)+' / '+count+' 项 · '+formatBytes(copied)+(total>0?' / '+formatBytes(total):'')+' · '+percent+'%';
+   setFileMessage('正在'+modeName+' '+state.handles.length+' 项，可锁屏，电视端会继续。',true);
+   if(data.state!=='done')continue;
+   var results=Array.isArray(data.results)?data.results:[],ok=results.filter(function(item){return item.ok;}).length,warnings=results.filter(function(item){return item.warning;}),failed=results.filter(function(item){return !item.ok;});
+   setFileMessage('已'+modeName+' '+ok+'/'+results.length+' 项。'+(failed.length?' 失败：'+failed.map(function(item){return (item.name||'项目')+'（'+(item.error==='same location'?'已在目标目录':item.error||'失败')+'）';}).join('、'):'')+(warnings.length?' '+warnings.map(function(item){return item.warning;}).join(' '):''),!failed.length);
+   $('fileTransferStatus').textContent='已'+modeName+' '+ok+' / '+results.length+' 项';
+   $('fileTransferBar').style.width='100%';
+   clearFileSelection();await loadFiles(fileCurrent.dir||'');return;
+  }
+ }catch(e){setFileMessage(e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'传输失败。'),false);}
+ finally{fileDestinationState=null;setControlBusy(false);$('fileDestinationGo').textContent=(state.mode==='move'?'移动到这里':'复制到这里');}
+}
+async function deleteSelectedFiles(){
+ var items=selectedItems();if(!items.length||controlBusy||!fileWriteAllowed())return;
+ confirmAction('删除所选文件','确定删除已选的 '+items.length+' 个文件吗？此操作无法撤销。','删除',async function(){
+  setControlBusy(true);var ok=0,failed=0;
+  try{for(var i=0;i<items.length;i++){setFileMessage('正在删除 '+(i+1)+'/'+items.length+'：'+items[i].name+'…',true);try{await controlFetch('/api/files/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({handle:items[i].handle})});ok++;}catch(e){failed++;}}setFileMessage('已删除 '+ok+' 项'+(failed?'，失败 '+failed+' 项':''),!failed);clearFileSelection();await loadFiles(fileCurrent.dir||'');}
+  finally{setControlBusy(false);}
+ });
+}
+function confirmDeleteFile(item){
+ if(controlBusy||!fileCurrent||!(controlState&&controlState.file&&controlState.file.writeEnabled))return;
+ var text=item.dir?'确定删除文件夹“'+item.name+'”吗？只能删除空文件夹。':'确定删除文件“'+item.name+'”吗？此操作无法撤销。';
+ confirmAction(item.dir?'删除文件夹':'删除文件',text,'删除',function(){deleteFileItem(item);});
+}
+async function deleteFileItem(item){
+ if(controlBusy||!fileCurrent)return;
+ setControlBusy(true);$('fileNotice').textContent='正在删除 '+(item.name||'项目')+'…';$('fileNotice').className='file-notice';
+ try{await controlFetch('/api/files/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({handle:item.handle})});$('fileNotice').textContent='已删除：'+item.name;$('fileNotice').className='file-notice ok';await loadFiles(fileCurrent.dir);}
+ catch(e){$('fileNotice').textContent=e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'删除失败。');$('fileNotice').className='file-notice bad';}
+ finally{setControlBusy(false);}
+}
+async function loadFiles(dir){
+ if(!controlState||!controlState.file||!controlState.file.authorized)return;
+ clearFileSelection();var token=++fileRequest;$('fileList').textContent='';$('fileList').appendChild(el('div','empty','正在读取目录…'));
+ try{
+  var r=await fetch('/api/files/list?dir='+encodeURIComponent(dir||''),{cache:'no-store'});var data=await r.json();if(!r.ok||data.ok===false)throw Error(data.error||'目录读取失败');if(token!==fileRequest)return;
+  fileCurrent={dir:data.dir==null?'':String(data.dir),name:data.name||'',items:data.items||[]};renderFileList();
+ }catch(e){if(token!==fileRequest)return;$('fileList').textContent='';$('fileList').appendChild(el('div','empty',e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'目录读取失败，请稍后重试。')));}
+}
+async function controlFetch(url,options){var r=await fetch(url,options),data={};try{data=await r.json();}catch(e){}if(!r.ok||data.ok===false)throw Error(data.error||(r.status===409?'同名项目已存在，未覆盖。':'操作失败'));return data;}
+function setControlBusy(value){controlBusy=value;renderAvailability();}
+async function sendConfigure(action,enabled){
+ if(action==='receive_tree'){chooseReceiveDirectory();return;}
+ if(controlBusy)return;setControlBusy(true);
+ if(action==='accessibility'){pendingAccessibility=true;controlNotice('请返回后自动检查无障碍状态。');}
+ else if(action==='screen_mirror_toggle'){action=controlState&&controlState.screenMirror?'screen_mirror_stop':'screen_mirror_start';controlNotice(action==='screen_mirror_stop'?'正在停止同屏…':'请在电视上允许屏幕共享。');}
+ else controlNotice('正在应用…');
+ var payload={scope:'configure',action:action};if(typeof enabled==='boolean')payload.enabled=enabled;
+ try{await controlFetch('/api/control/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(action!=='accessibility'){await refreshControlState();controlNotice(action==='screen_mirror_start'?'已请求开启同屏，请在电视上确认。':'设置已更新。','ok');}}
+ catch(e){if(action==='accessibility')pendingAccessibility=false;controlNotice(e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'操作失败，请稍后重试。'),'bad');}
+ finally{setControlBusy(false);}
+}
+async function sendRemote(action,coordinates){
+ if(controlBusy||!remoteAvailable()||!action)return;setControlBusy(true);var payload={scope:remoteScope==='app'?'app':'global',action:action};if(coordinates)Object.keys(coordinates).forEach(function(key){payload[key]=coordinates[key];});
+ try{await controlFetch('/api/control/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});}
+ catch(e){controlNotice(e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'遥控指令发送失败。'),'bad');}
+ finally{setControlBusy(false);}
+}
+async function sendDlna(action,parameters){
+ if(controlBusy)return;setControlBusy(true);var payload={scope:'dlna',action:action};Object.keys(parameters||{}).forEach(function(key){payload[key]=parameters[key];});
+ try{await controlFetch('/api/control/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});await refreshControlState();}
+ catch(e){$('dlnaError').textContent=e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'DLNA 操作失败。');$('dlnaError').className='file-notice bad';}
+ finally{seekDragging=false;volumeDragging=false;setControlBusy(false);}
+}
+$('controlPanel').addEventListener('click',function(e){
+ var target=e.target.closest&&e.target.closest('button');if(!target||target.disabled)return;
+ if(target.dataset.controlAction){var action=target.dataset.controlAction,enabled;if(action==='background')enabled=!controlState.background;else if(action==='control')enabled=!controlState.controlEnabled;else if(action==='dlna')enabled=!controlState.dlnaEnabled;sendConfigure(action,enabled);return;}
+ if(target.dataset.remoteScope){remoteScope=target.dataset.remoteScope;renderControlState();return;}
+ if(target.dataset.remoteAction){var remoteAction=target.dataset[remoteScope==='app'?'appAction':'globalAction'];sendRemote(remoteAction);return;}
+ if(target.dataset.dlnaAction){var dlnaAction=target.dataset.dlnaAction,params={};if(dlnaAction==='seek')params.position=Math.round(numberValue($('dlnaPosition').value,0));if(dlnaAction==='volume')params.volume=Math.round(numberValue($('dlnaVolume').value,0));if(dlnaAction==='mute')params.muted=!(controlState.dlna&&controlState.dlna.muted);sendDlna(dlnaAction,params);}
+});
+$('mkdirButton').onclick=async function(){
+ if(controlBusy||!fileCurrent)return;var name=$('mkdirName').value.trim();if(!name){$('fileNotice').textContent='请输入文件夹名称。';$('fileNotice').className='file-notice bad';return;}
+ setControlBusy(true);$('fileNotice').textContent='正在新建文件夹…';$('fileNotice').className='file-notice';
+ try{await controlFetch('/api/files/mkdir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir:fileCurrent.dir||'',name:name})});$('mkdirName').value='';$('fileNotice').textContent='文件夹已创建。';$('fileNotice').className='file-notice ok';await loadFiles(fileCurrent.dir);}
+ catch(e){$('fileNotice').textContent=e.name==='TypeError'?CONTROL_NETWORK_ERROR:(e.message||'新建文件夹失败。');$('fileNotice').className='file-notice bad';}
+ finally{setControlBusy(false);}
+};
+var uploadInProgress=false;
+function uploadDelay(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
+async function uploadJson(url,options){
+ var attempt=0;
+ for(;;){
+  try{
+   var r=await fetch(url,options),data={};try{data=await r.json();}catch(e){}
+   if(!r.ok||data.ok===false){
+    if((r.status>=500||r.status===408||r.status===429)&&attempt<720){attempt++;await uploadDelay(Math.min(5000,250*attempt));continue;}
+    var error=Error(data.error||'上传失败');error.status=r.status;throw error;
+   }
+   return data;
+  }catch(e){
+   if(e.status)throw e;
+   if(attempt++>=720)throw e;
+   await uploadDelay(Math.min(5000,250*attempt));
+  }
+ }
+}
+function uploadChunk(id,offset,blob,file){
+ return new Promise(function(resolve,reject){
+  var xhr=new XMLHttpRequest();xhr.open('POST','/api/files/upload/chunk?uploadId='+encodeURIComponent(id)+'&offset='+offset);xhr.setRequestHeader('Content-Type','application/octet-stream');
+  xhr.upload.onprogress=function(e){if(e.lengthComputable){var percent=Math.round(Math.min(file.size,offset+e.loaded)/file.size*100);$('controlUploadBar').style.width=percent+'%';$('fileNotice').textContent='正在上传 '+file.name+' · '+percent+'%';}};
+  xhr.onload=function(){var data={};try{data=JSON.parse(xhr.responseText);}catch(e){}if(xhr.status>=200&&xhr.status<300&&data.ok!==false)resolve(data);else{var error=Error(data.error||'上传失败');error.status=xhr.status;reject(error);}};
+  xhr.onerror=function(){reject(Error('network'));};xhr.onabort=function(){reject(Error('aborted'));};xhr.send(blob);
+ });
+}
+async function uploadControlFile(file){
+ var chunkSize=8*1024*1024,dir=fileCurrent&&fileCurrent.dir||'';
+ var id=window.crypto&&crypto.randomUUID?crypto.randomUUID():'u-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+ uploadInProgress=true;
+ var start=await uploadJson('/api/files/upload/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uploadId:id,dir:dir,name:file.name,size:file.size})});
+ var offset=Number(start.offset)||0;
+ while(offset<file.size){
+  var end=Math.min(file.size,offset+chunkSize),blob=file.slice(offset,end);
+  try{
+   var data=await uploadChunk(id,offset,blob,file);offset=Number(data.offset)||offset+blob.size;
+  }catch(e){
+   if(e.status&&e.status!==408&&e.status!==409&&e.status!==410&&e.status!==429&&e.status<500)throw e;
+   $('fileNotice').textContent='连接中断，正在等待电视并续传…';$('fileNotice').className='file-notice';
+   var status;
+   try{status=await uploadJson('/api/files/upload/status?uploadId='+encodeURIComponent(id),{cache:'no-store'});}
+   catch(statusError){
+    if(statusError.status===410){start=await uploadJson('/api/files/upload/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uploadId:id,dir:dir,name:file.name,size:file.size})});offset=Number(start.offset)||0;continue;}
+    throw statusError;
+   }
+   offset=Number(status.offset)||0;await uploadDelay(500);
+  }
+  var percent=Math.round(offset/file.size*100);$('controlUploadBar').style.width=percent+'%';$('fileNotice').textContent='正在上传 '+file.name+' · '+percent+'%';
+ }
+ return await uploadJson('/api/files/upload/finish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uploadId:id})});
+}
+document.addEventListener('visibilitychange',function(){if(!uploadInProgress)return;if(document.hidden){$('fileNotice').textContent='屏幕已锁定，亮屏后自动续传…';$('fileNotice').className='file-notice';}else{$('fileNotice').textContent='正在续传…';$('fileNotice').className='file-notice';}});
+$('uploadFileButton').onclick=function(){if(!controlBusy&&controlState&&controlState.file&&controlState.file.authorized&&controlState.file.writeEnabled)$('controlFile').click();};
+$('controlFile').onchange=async function(){
+ var file=$('controlFile').files[0];if(!file)return;if(file.size>5*1024*1024*1024){$('fileNotice').textContent='单个文件不能超过 5 GB。';$('fileNotice').className='file-notice bad';$('controlFile').value='';return;}
+ setControlBusy(true);$('controlUploadBar').style.width='0%';$('fileNotice').textContent='正在上传 '+file.name+'…';$('fileNotice').className='file-notice';
+ try{await uploadControlFile(file);$('controlUploadBar').style.width='100%';$('fileNotice').textContent='上传完成：'+file.name;$('fileNotice').className='file-notice ok';await loadFiles(fileCurrent.dir);}
+ catch(e){$('fileNotice').textContent=e.message||'上传失败。';$('fileNotice').className='file-notice bad';}
+ finally{uploadInProgress=false;$('controlFile').value='';setControlBusy(false);}
+};
+$('dlnaPosition').oninput=function(){seekDragging=true;$('dlnaPositionText').textContent=formatTime($('dlnaPosition').value);};
+$('dlnaPosition').onchange=function(){seekDragging=false;sendDlna('seek',{position:Math.round(numberValue($('dlnaPosition').value,0))});};
+$('dlnaVolume').oninput=function(){volumeDragging=true;$('dlnaVolumeText').textContent=Math.round(numberValue($('dlnaVolume').value,0))+'%';};
+$('dlnaVolume').onchange=function(){volumeDragging=false;sendDlna('volume',{volume:Math.round(numberValue($('dlnaVolume').value,0))});};
+function normalizedPoint(e){var rect=$('touchpad').getBoundingClientRect();return{x:Math.round(Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width))*1000000)/1000000,y:Math.round(Math.min(1,Math.max(0,(e.clientY-rect.top)/rect.height))*1000000)/1000000};}
+function resetTouch(){if(touchGesture){try{if($('touchpad').hasPointerCapture(touchGesture.id))$('touchpad').releasePointerCapture(touchGesture.id);}catch(e){}}touchGesture=null;$('touchpad').classList.remove('active');$('touchHint').textContent='轻触 · 滑动';}
+$('touchpad').addEventListener('pointerdown',function(e){if(controlBusy||!remoteAvailable()||!e.isPrimary||e.button!==0||touchGesture)return;e.preventDefault();var point=normalizedPoint(e);touchGesture={id:e.pointerId,x:point.x,y:point.y,time:Date.now()};try{$('touchpad').setPointerCapture(e.pointerId);}catch(err){}$('touchpad').classList.add('active');$('touchHint').textContent='松开发送';});
+$('touchpad').addEventListener('pointermove',function(e){if(!touchGesture||e.pointerId!==touchGesture.id)return;e.preventDefault();});
+$('touchpad').addEventListener('pointerup',function(e){if(!touchGesture||e.pointerId!==touchGesture.id)return;e.preventDefault();var start=touchGesture,end=normalizedPoint(e),dx=(end.x-start.x)*$('touchpad').clientWidth,dy=(end.y-start.y)*$('touchpad').clientHeight;resetTouch();if(Math.hypot(dx,dy)<8)sendRemote(remoteScope==='app'?'touch.tap':'tap',{x:start.x,y:start.y});else sendRemote(remoteScope==='app'?'touch.swipe':'swipe',{x:start.x,y:start.y,x2:end.x,y2:end.y,duration:Math.max(80,Date.now()-start.time)});});
+$('touchpad').addEventListener('pointercancel',resetTouch);$('touchpad').addEventListener('lostpointercapture',function(e){if(touchGesture&&e.pointerId===touchGesture.id)resetTouch();});
+$('touchpad').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&remoteAvailable()&&!controlBusy){e.preventDefault();sendRemote(remoteScope==='app'?'touch.tap':'tap',{x:.5,y:.5});}});
+$('fileSelectAll').onclick=function(){if(controlBusy||!fileCurrent)return;var files=(fileCurrent.items||[]).filter(function(item){return !item.dir;});if(files.every(function(item){return fileSelection.has(item.handle);}))files.forEach(function(item){fileSelection.delete(item.handle);});else files.forEach(function(item){fileSelection.add(item.handle);});renderFileList();};
+$('fileCopySelected').onclick=function(){openFileDestination(selectedItems().map(function(item){return item.handle;}),'copy');};
+$('fileMoveSelected').onclick=function(){openFileDestination(selectedItems().map(function(item){return item.handle;}),'move');};
+$('fileDeleteSelected').onclick=deleteSelectedFiles;
+$('fileClearSelection').onclick=clearFileSelection;
+$('fileDestinationCancel').onclick=closeFileDestination;
+function closeFileDestination(){fileDestinationState=null;$('fileDestination').hidden=true;document.body.style.overflow='';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('fileDestination').hidden){e.preventDefault();closeFileDestination();}});
+$('fileDestinationGo').onclick=submitFileDestination;
+if(location.pathname==='/upload')tab('upload');load();
+</script>
+</body>
+</html>
