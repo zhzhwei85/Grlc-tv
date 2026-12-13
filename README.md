@@ -5,7 +5,7 @@
 - 包名：`cn.grlctv.yn`
 - 显示名：脱岗TV
 - 作者：贡如拉姆
-- 版本：`1.0.8` / `versionCode 9`
+- 版本：`1.0.9` / `versionCode 10`
 - 最低系统：Android 7.0（API 24），`targetSdkVersion 29`
 
 ## 功能
@@ -60,7 +60,7 @@ keytool -genkeypair -keystore .signing/local.keystore -alias grlc-local \
 ## 安装
 
 ```powershell
-adb install -r dist\grlc-tv-1.0.8.apk
+adb install -r dist\grlc-tv-1.0.9.apk
 ```
 
 电视上开启 ADB 调试后，也可以在同一网络的电脑上执行。更新时使用 `-r` 覆盖安装，不需要卸载。

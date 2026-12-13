@@ -89,6 +89,7 @@ final class SettingSchema {
         f.put("ss_clock_size",new Field("ss_clock_size","saver","屏保时钟大小","choice",1,indexedChoices(MainActivity.CLOCK_SIZES),null));
         f.put("ss_w1",bool("ss_w1","saver","屏保天气 · 第一城市",true));
         f.put("ss_w2",bool("ss_w2","saver","屏保天气 · 第二城市",false));
+        f.put("ss_holiday",new Field("ss_holiday","saver","屏保节日","bool",true,null,"屏保时钟最后一行的节日，独立于首页时钟；默认开启。"));
         f.put("ss_vid_sound",bool("ss_vid_sound","saver","屏保视频声音",true));
         f.put("motion",bool("motion","motion","流畅动画",true));
         f.put("ambient",bool("ambient","motion","动态壁纸",true));
@@ -98,9 +99,10 @@ final class SettingSchema {
         f.put("clock_pos",new Field("clock_pos","home","时钟位置","choice",0,indexedChoices(MainActivity.CLOCK_PLACES),null));
         f.put("clock_size",new Field("clock_size","home","时钟大小","choice",1,indexedChoices(MainActivity.CLOCK_SIZES),null));
         f.put("weather_city_id",new Field("weather_city_id","home","第一城市 · 手动","city","",null,"手动选择城市后会关闭自动定位。"));
-        f.put("weather_city_auto",bool("weather_city_auto","home","第一城市 · 自动定位",false));
+        f.put("weather_city_auto",bool("weather_city_auto","home","第一城市 · 自动定位",true));
         f.put("clock_w1",bool("clock_w1","home","时钟天气 · 第一城市",true));
         f.put("clock_w2",bool("clock_w2","home","时钟天气 · 第二城市",false));
+        f.put("clock_holiday",new Field("clock_holiday","home","时钟节日","bool",true,null,"首页时钟最后一行的节日（含国家公祭日），默认开启；关闭后只影响首页，不影响屏保。"));
         f.put("weather2_city",new Field("weather2_city","home","第二城市 · 手动","city2","",null,"选择后会打开首页时钟的第二城市天气。"));
         f.put("clock_idle_hide",bool("clock_idle_hide","home","空闲隐藏时钟",true));
         f.put("temp_unit",choice("temp_unit","home","温度单位","auto",new String[]{"auto","c","f"},new String[]{"自动","摄氏度","华氏度"}));

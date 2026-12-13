@@ -33,7 +33,7 @@ final class LanBackend implements UploadServer.Listener, UploadServer.ControlApi
     private final DlnaRenderer dlna;
     private final Map<String, ArrayDeque<Long>> rate = new HashMap<>();
     private final Map<String, ArrayDeque<Long>> configureRate = new HashMap<>();
-    private final ExecutorService transfers = Executors.newSingleThreadExecutor();
+    private ExecutorService transfers = Executors.newSingleThreadExecutor();
     private final Map<String, TransferJob> transferJobs = new HashMap<>();
     private LanSettings lanSettings;
     private UploadServer server;
@@ -50,6 +50,7 @@ final class LanBackend implements UploadServer.Listener, UploadServer.ControlApi
 
     boolean startServer() {
         if (server != null) return true;
+        if (transfers.isShutdown()) transfers = Executors.newSingleThreadExecutor();
         if (lanSettings == null) lanSettings = new LanSettings(context, prefs, this);
         UploadServer candidate = new UploadServer(context, 8089, this, lanSettings, this, this);
         if (!candidate.start()) return false;
@@ -62,6 +63,9 @@ final class LanBackend implements UploadServer.Listener, UploadServer.ControlApi
         if (dlna != null) dlna.stop();
         if (server != null) server.stop();
         server = null;
+        // 只拒绝新任务，不中断已经在复制的文件：SafStore.transfer 遇中断会抛错并留下半截文件。
+        // 队列里的任务跑完后线程自然退出；下一次 startServer() 会重建线程池。
+        transfers.shutdown();
         SafStore.abortAllUploads();
     }
 

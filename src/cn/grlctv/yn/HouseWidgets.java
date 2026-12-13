@@ -184,7 +184,7 @@ final class HouseWidgets extends FrameLayout {
     JSONObject transact(int code,String scene)throws Exception{
         IBinder target=binder;if(target==null)throw new IllegalStateException("打开 House Control 以连接你的家。");Parcel in=Parcel.obtain(),out=Parcel.obtain();try{if(scene!=null)in.writeString(scene);if(!target.transact(code,in,out,0))throw new IllegalStateException("请更新 House Control 以使用首页小组件。");out.readException();return new JSONObject(out.readString());}finally{in.recycle();out.recycle();}
     }
-    void fetch(){if(fetching||binder==null||commandBusy)return;fetching=true;worker.execute(()->{try{JSONObject home=transact(1,null);String raw=home.toString();lastSnapshot=raw;handler.post(()->{if(!attached)return;boolean changed=!raw.equals(snapshot);snapshot=raw;if(changed)update(home);});}catch(Exception error){handler.post(()->{if(attached)setStatus("打开 House Control 重新连接",false);});}finally{fetching=false;}});}
+    void fetch(){if(fetching||binder==null||commandBusy||!attached||worker.isShutdown())return;fetching=true;try{worker.execute(()->{try{JSONObject home=transact(1,null);String raw=home.toString();lastSnapshot=raw;handler.post(()->{if(!attached)return;boolean changed=!raw.equals(snapshot);snapshot=raw;if(changed)update(home);});}catch(Exception error){handler.post(()->{if(attached)setStatus("打开 House Control 重新连接",false);});}finally{fetching=false;}});}catch(java.util.concurrent.RejectedExecutionException ignored){fetching=false;}}
     void setStatus(String value,boolean ok){if(!value.contentEquals(status.getText()))status.setText(value);if(ok!=live||dot.getBackground()==null){live=ok;dot.setBackground(round(ok?0xFF34C759:0xFFF0A94A,3));}}
     void update(JSONObject home){
         if(home.has("error")){setStatus(home.optString("error"),false);return;}current=home;
@@ -217,15 +217,18 @@ final class HouseWidgets extends FrameLayout {
         if(hadFocus&&!scenes.isEmpty())scenes.get(0).requestFocus();
     }
     void addScene(String id,String name,String icon){SceneTile t=new SceneTile(id,name,icon);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(px(SCENE_W),px(SCENE_H));if(!scenes.isEmpty())lp.leftMargin=px(SCENE_GAP);row.addView(t,lp);scenes.add(t);}
-    void runScene(String id,String name){if(commandBusy)return;if(current==null||!current.optBoolean("controlReady")){callbacks.open();return;}commandBusy=true;for(SceneTile t:scenes)t.paint();setStatus("正在设置 "+name+"…",true);
-        final boolean demo=current.optBoolean("demo");worker.execute(()->{try{JSONObject result=transact(demo?4:2,id);handler.post(()->{if(!attached)return;commandBusy=false;if(result.has("error")){warningUntil=System.currentTimeMillis()+15000;setStatus("部分设备没有响应",false);Toast.makeText(activity,result.optString("error"),Toast.LENGTH_LONG).show();}else{warningUntil=0;JSONObject home=result.optJSONObject("home");if(home!=null){snapshot=home.toString();update(home);}handler.removeCallbacks(repaint);reveal(()->callbacks.sceneApplied(id));}for(SceneTile t:scenes)t.paint();if(result.has("error"))handler.post(repaint);fetch();});}catch(Exception error){handler.post(()->{commandBusy=false;for(SceneTile t:scenes)t.paint();if(attached)Toast.makeText(activity,"无法应用场景，请打开 House Control。",Toast.LENGTH_LONG).show();});}});
+    void runScene(String id,String name){if(commandBusy||!attached||worker.isShutdown())return;if(current==null||!current.optBoolean("controlReady")){callbacks.open();return;}commandBusy=true;for(SceneTile t:scenes)t.paint();setStatus("正在设置 "+name+"…",true);
+        final boolean demo=current.optBoolean("demo");try{worker.execute(()->{try{JSONObject result=transact(demo?4:2,id);handler.post(()->{if(!attached)return;commandBusy=false;if(result.has("error")){warningUntil=System.currentTimeMillis()+15000;setStatus("部分设备没有响应",false);Toast.makeText(activity,result.optString("error"),Toast.LENGTH_LONG).show();}else{warningUntil=0;JSONObject home=result.optJSONObject("home");if(home!=null){snapshot=home.toString();update(home);}handler.removeCallbacks(repaint);reveal(()->callbacks.sceneApplied(id));}for(SceneTile t:scenes)t.paint();if(result.has("error"))handler.post(repaint);fetch();});}catch(Exception error){handler.post(()->{commandBusy=false;for(SceneTile t:scenes)t.paint();if(attached)Toast.makeText(activity,"无法应用场景，请打开 House Control。",Toast.LENGTH_LONG).show();});}});}catch(java.util.concurrent.RejectedExecutionException ignored){commandBusy=false;for(SceneTile t:scenes)t.paint();}
     }
     float tvX=.5f,tvY=.5f;
     /** Reads the model as a picture (with transparency). settled=true jumps light fades to their end first. */
     void capture(boolean settled,java.util.function.Consumer<Bitmap> done){
+        // WebView 回调走主线程；页面销毁后 model 与 worker 都已释放，晚到的回调不能再排任务或回调 UI。
+        if(!attached||worker.isShutdown()){done.accept(null);return;}
         model.evaluateJavascript("window.widgetSnapshot && window.widgetSnapshot("+settled+")",value->{
+            if(!attached||worker.isShutdown()){done.accept(null);return;}
             if(value==null||value.length()<40){done.accept(null);return;}
-            worker.execute(()->{Bitmap bitmap=null;try{
+            try{worker.execute(()->{Bitmap bitmap=null;try{
                 JSONObject o=new JSONObject(new JSONTokener(value).nextValue().toString());
                 String data=o.optString("image");byte[] bytes=android.util.Base64.decode(data.substring(data.indexOf(',')+1),android.util.Base64.DEFAULT);
                 BitmapFactory.Options probe=new BitmapFactory.Options();probe.inJustDecodeBounds=true;BitmapFactory.decodeByteArray(bytes,0,bytes.length,probe);
@@ -234,7 +237,12 @@ final class HouseWidgets extends FrameLayout {
                 bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);JSONObject tv=o.optJSONObject("tv");
                 if(tv!=null){tvX=(float)tv.optDouble("x",.5);tvY=(float)tv.optDouble("y",.5);}
             }catch(Exception ignored){}final Bitmap result=bitmap;
-            handler.post(()->{if(attached&&result!=null){lastPicture[callbacks.light()?1:0]=result;lastTvX=tvX;lastTvY=tvY;}done.accept(attached?result:null);});});
+            handler.post(()->{
+                if(!attached||worker.isShutdown()){done.accept(null);return;}
+                // 旧图可能还在 still/after 的淡入动画里显示，交给 GC 回收，不能在这里 recycle。
+                lastPicture[callbacks.light()?1:0]=result;lastTvX=tvX;lastTvY=tvY;
+                done.accept(result);
+            });});}catch(java.util.concurrent.RejectedExecutionException ignored){done.accept(null);}
         });
     }
     /** Shows the scene's light state with a soft cross-fade; done once it has landed. */

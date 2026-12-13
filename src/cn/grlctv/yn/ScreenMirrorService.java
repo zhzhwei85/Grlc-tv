@@ -36,7 +36,8 @@ public final class ScreenMirrorService extends Service {
     private static final int NOTIFICATION=8090;
     private static final int MAX_WIDTH=960;
     private static final int MAX_HEIGHT=540;
-    private static final long FRAME_WAIT_MS=1500L;
+    // 网页每 700ms 取一帧；等待上限低于该间隔，避免连续请求在 worker 线程里堆叠阻塞。
+    private static final long FRAME_WAIT_MS=300L;
     private static WeakReference<ScreenMirrorService> instance=new WeakReference<>(null);
 
     private MediaProjection projection;
@@ -48,6 +49,10 @@ public final class ScreenMirrorService extends Service {
     private volatile byte[] latestFrame;
     private volatile boolean running;
     private long lastEncoded;
+    // 复用编码缓冲：同屏期间每 100ms 一帧，避免每帧分配约 2MB 像素数组和位图。
+    private int[] framePixels;
+    private Bitmap frameBitmap;
+    private ByteArrayOutputStream frameOutput;
 
     @Override public IBinder onBind(Intent intent){return null;}
 
@@ -146,18 +151,24 @@ public final class ScreenMirrorService extends Service {
             ByteBuffer buffer=plane.getBuffer();
             int pixelStride=plane.getPixelStride(),rowStride=plane.getRowStride();
             if(pixelStride!=4)return;
-            int[] pixels=new int[width*height];
+            // 画布尺寸变化时重建缓冲；否则整帧复用同一块像素数组、位图和字节流。
+            if(framePixels==null||framePixels.length!=width*height||frameBitmap==null||frameBitmap.isRecycled()){
+                if(frameBitmap!=null&&!frameBitmap.isRecycled())frameBitmap.recycle();
+                framePixels=new int[width*height];
+                frameBitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888);
+                frameOutput=new ByteArrayOutputStream();
+            }
+            // 整帧只用局部引用：onDestroy 在另一线程清空字段时不会打断正在编码的这一帧。
+            int[] pixels=framePixels;Bitmap bitmap=frameBitmap;ByteArrayOutputStream output=frameOutput;
             for(int y=0;y<height;y++){
                 int row=y*rowStride;
                 for(int x=0;x<width;x++)pixels[y*width+x]=buffer.getInt(row+x*pixelStride);
             }
-            Bitmap bitmap=Bitmap.createBitmap(pixels,width,height,Bitmap.Config.ARGB_8888);
-            try{
-                ByteArrayOutputStream output=new ByteArrayOutputStream();
-                if(!bitmap.compress(Bitmap.CompressFormat.JPEG,55,output))return;
-                byte[] frame=output.toByteArray();
-                synchronized(frameLock){latestFrame=frame;frameLock.notifyAll();}
-            }finally{bitmap.recycle();}
+            bitmap.setPixels(pixels,0,width,0,0,width,height);
+            output.reset();
+            if(!bitmap.compress(Bitmap.CompressFormat.JPEG,55,output))return;
+            byte[] frame=output.toByteArray();   // 复制成独立字节数组，读取方拿到的帧不会被下一帧覆盖
+            synchronized(frameLock){latestFrame=frame;frameLock.notifyAll();}
         }catch(RuntimeException ignored){
         }finally{
             if(image!=null)image.close();
@@ -213,6 +224,8 @@ public final class ScreenMirrorService extends Service {
         if(imageHandler!=null)imageHandler.removeCallbacksAndMessages(null);
         if(imageThread!=null){imageThread.quitSafely();imageThread=null;imageHandler=null;}
         synchronized(frameLock){latestFrame=null;frameLock.notifyAll();}
+        // 线程已退出，缓冲不再被写入；位图与字节流交给 GC，正在编码的最后一帧仍可安全完成。
+        framePixels=null;frameBitmap=null;frameOutput=null;
         broadcastState();
         if(instance.get()==this)instance.clear();
         super.onDestroy();

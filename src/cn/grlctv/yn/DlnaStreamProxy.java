@@ -89,7 +89,12 @@ final class DlnaStreamProxy implements AutoCloseable {
                 thread.setDaemon(true);
                 thread.start();
             } catch (IOException e) {
-                if (running) return;
+                if (!running) return;
+                // accept 偶发失败不能让代理处于「还活着但不再接 Range 请求」的假死状态。
+                if (server.isClosed()) { close(); return; }
+                try { Thread.sleep(100); } catch (InterruptedException interrupted) {
+                    close(); Thread.currentThread().interrupt(); return;
+                }
             }
         }
     }

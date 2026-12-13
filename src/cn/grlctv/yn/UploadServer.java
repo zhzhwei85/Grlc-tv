@@ -73,6 +73,8 @@ public final class UploadServer {
     private static final int MAX_WORKERS=4;
     private static final int HEADER_TIMEOUT_MS=2000;
     private static final long MAX_REQUEST_MS=TimeUnit.HOURS.toMillis(2);
+    /** 上传允许手机灭屏暂停几十秒，但不能让空连接占着 worker 直到两小时总期限。 */
+    static final int BODY_IDLE_TIMEOUT_MS=60000;
     /** Read-only ring buffer of recent DLNA HTTP traffic, exposed through /api/control/state. */
     private static final java.util.Deque<String> DLNA_TRACE=new java.util.concurrent.ConcurrentLinkedDeque<>();
     static JSONArray dlnaTrace(){JSONArray out=new JSONArray();for(String line:DLNA_TRACE)out.put(line);return out;}
@@ -365,7 +367,7 @@ public final class UploadServer {
         }
         if(route.equals("/api/files/upload/chunk")){
             if(!request.method.equals("POST")){method(client,"POST");return;}
-            client.setSoTimeout(0);
+            client.setSoTimeout(BODY_IDLE_TIMEOUT_MS);
             if(!active(token)||controlApi==null){respondJson(client,503,error("文件服务未启动。"));return;}
             if(request.length<=0){respond(client,411,"text/plain; charset=utf-8","没有收到文件分块。",false,securityHeaders(false));return;}
             if(request.length>MAX_CHUNK_BYTES){respond(client,413,"text/plain; charset=utf-8","文件分块过大。",false,securityHeaders(false));drainRejectedBody(client,input,request.length);return;}
@@ -395,7 +397,7 @@ public final class UploadServer {
         }
         if(route.equals("/api/files/upload")){
             if(!request.method.equals("POST")){method(client,"POST");return;}
-            client.setSoTimeout(0);
+            client.setSoTimeout(BODY_IDLE_TIMEOUT_MS);
             if(!active(token)||controlApi==null){respondJson(client,503,error("文件服务未启动。"));return;}
             if(request.length<=0){respond(client,411,"text/plain; charset=utf-8","没有收到文件。",false,securityHeaders(false));return;}
             if(request.length>SafStore.MAX_FILE_BYTES){respond(client,413,"text/plain; charset=utf-8","文件太大，单个文件不能超过 5 GB。",false,securityHeaders(false));drainRejectedBody(client,input,request.length);return;}
@@ -418,7 +420,7 @@ public final class UploadServer {
         }
         if(route.equals("/upload")){
             if(!request.method.equals("POST")){method(client,"GET, HEAD, POST");return;}
-            client.setSoTimeout(0);
+            client.setSoTimeout(BODY_IDLE_TIMEOUT_MS);
             upload(client,request,path,token,input);return;
         }
         respond(client,404,"text/plain; charset=utf-8","没有这个页面。",false,securityHeaders(false));

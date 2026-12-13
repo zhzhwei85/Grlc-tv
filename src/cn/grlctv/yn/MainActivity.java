@@ -409,6 +409,7 @@ public final class MainActivity extends Activity {
         writer.println(prefix+"Grlc clock weather: w1="+(clockWeather1==null?"null":clockWeather1.getText())
                 +" w2="+(clockWeather2==null?"null":clockWeather2.getText())
                 +" on1="+prefs.getBoolean("clock_w1",true)+" on2="+prefs.getBoolean("clock_w2",false)
+                +" holHome="+prefs.getBoolean("clock_holiday",true)+" holSaver="+prefs.getBoolean("ss_holiday",true)
                 +" city2="+prefs.getString("weather2_city","-"));
         View focused=getCurrentFocus();
         writer.println(prefix+"Grlc idle: page="+page+" idleMs="+(SystemClock.uptimeMillis()-lastInput)
@@ -1018,7 +1019,7 @@ public final class MainActivity extends Activity {
             clockDate.setText(today());
             String festival=festivalToday();
             clockHoliday.setText(festival);
-            clockHoliday.setVisibility(festival.isEmpty()?View.GONE:View.VISIBLE);
+            clockHoliday.setVisibility(festival.isEmpty()||!festivalOn(false)?View.GONE:View.VISIBLE);
             clockRow.post(()->fitClockRows());
             tickClockNow();   // 从 15 秒档回到首页时立刻恢复秒针，而不是等下一次慢刷新
         }
@@ -1320,6 +1321,8 @@ public final class MainActivity extends Activity {
     }
     private String today(){Date now=new Date();rollDay(now);return dayLine;}
     private String festivalToday(){Date now=new Date();rollDay(now);return dayFestival;}
+    /** 首页与屏保各有独立的节日开关，默认都开。天气两行由各自的开关折叠，节日永远排在最后。 */
+    private boolean festivalOn(boolean saver){return prefs.getBoolean(saver?"ss_holiday":"clock_holiday",true);}
     static final String[] LUNAR_MONTHS={"正月","二月","三月","四月","五月","六月","七月","八月","九月","十月","冬月","腊月"};
     static final String[] LUNAR_DAYS={"初一","初二","初三","初四","初五","初六","初七","初八","初九","初十",
             "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
@@ -1374,9 +1377,10 @@ public final class MainActivity extends Activity {
         if(saverClock||clock==null)return;
         boolean show=showClock();
         String festival=festivalToday();
+        boolean holidayVisible=show&&festivalOn(false)&&!festival.isEmpty();
         clock.setVisibility(show?View.VISIBLE:View.GONE);
         clockDate.setVisibility(show?View.VISIBLE:View.GONE);
-        clockHoliday.setVisibility(show&&!festival.isEmpty()?View.VISIBLE:View.GONE);
+        clockHoliday.setVisibility(holidayVisible?View.VISIBLE:View.GONE);
         // 时钟天气两行：各受各自开关控制，天气卡片不受影响。
         boolean w1 = switchOn("clock_w1"), w2 = switchOn("clock_w2");
         clockWeather1.setVisibility((show&&w1)?View.VISIBLE:View.GONE);
@@ -1476,6 +1480,10 @@ public final class MainActivity extends Activity {
         if(m==10&&d==1)hits.add("国庆节");
         if(m==11&&d==8)hits.add("记者节");
         if(m==11&&d==11)hits.add("单身节");
+        // 西安事变（双十二事变），1936 年 12 月 12 日；时钟行只放简称。
+        if(m==12&&d==12)hits.add("西安事变");
+        // 南京大屠杀死难者国家公祭日，2014 年起每年 12 月 13 日；时钟行只放简称。
+        if(m==12&&d==13)hits.add("国家公祭日");
         try{
             android.icu.util.IslamicCalendar islamic=new android.icu.util.IslamicCalendar();islamic.setTime(now);
             int im=islamic.get(android.icu.util.Calendar.MONTH)+1,id=islamic.get(android.icu.util.Calendar.DAY_OF_MONTH);
@@ -2482,6 +2490,7 @@ public final class MainActivity extends Activity {
             "屏保时钟大小 · "+CLOCK_SIZES[saverClockSize()],
             "屏保天气 · 第一城市 · "+(prefs.getBoolean("ss_w1",true)?"打开":"关闭"),
             "屏保天气 · 第二城市 · "+(prefs.getBoolean("ss_w2",false)?"打开":"关闭"),
+            "屏保节日 · "+(prefs.getBoolean("ss_holiday",true)?"打开":"关闭"),
             "屏保视频声音 · "+(prefs.getBoolean("ss_vid_sound",true)?"有声":"静音")};
         menu("屏保",items,-1,index->{
             if(index==0)saverSourceMenu();
@@ -2491,6 +2500,11 @@ public final class MainActivity extends Activity {
             else if(index==4)saverSizeMenu();
             else if(index==5){SettingSchema.edit(prefs).putBoolean("ss_w1",!prefs.getBoolean("ss_w1",true)).apply();refreshClockWeather();saverMenu();}
             else if(index==6){SettingSchema.edit(prefs).putBoolean("ss_w2",!prefs.getBoolean("ss_w2",false)).apply();refreshClockWeather();saverMenu();}
+            else if(index==7){
+                SettingSchema.edit(prefs).putBoolean("ss_holiday",!prefs.getBoolean("ss_holiday",true)).apply();
+                if(screenSaver!=null&&saverClock)applySaverHolidayVisibility();
+                saverMenu();
+            }
             else {SettingSchema.edit(prefs).putBoolean("ss_vid_sound",!prefs.getBoolean("ss_vid_sound",true)).apply();saverMenu();}
         });
         overlayCancel=()->{ if(page.equals("settings"))controlsFocus(saverRow); };
@@ -4062,15 +4076,16 @@ public final class MainActivity extends Activity {
         if(!saverClock){
             if(keys.contains("clock_pos"))placeClock();
             if(keys.contains("clock_size"))applyClockSize(clockSize());
-            if(keys.contains("clock")||keys.contains("clock_w1")||keys.contains("clock_w2"))applyClockVisibility();
+            if(keys.contains("clock")||keys.contains("clock_w1")||keys.contains("clock_w2")||keys.contains("clock_holiday"))applyClockVisibility();
         }
         if(screenSaver!=null){
             if(saverClock&&(keys.contains("ss_clock_pos")||keys.contains("ss_clock_size")))moveClock(screenSaver,SAVER_PLACES[saverClockPos()],false,saverClockSize());
             if(keys.contains("ss_w1"))clockWeather1.setVisibility(prefs.getBoolean("ss_w1",true)?View.VISIBLE:View.GONE);
             if(keys.contains("ss_w2"))clockWeather2.setVisibility(prefs.getBoolean("ss_w2",false)?View.VISIBLE:View.GONE);
+            if(keys.contains("ss_holiday"))applySaverHolidayVisibility();
             if(keys.contains("ss_vid_sound")&&saverPlayer!=null){float volume=prefs.getBoolean("ss_vid_sound",true)?1f:0f;saverPlayer.setVolume(volume,volume);}
         }
-        if(keys.contains("weather_city_auto")&&prefs.getBoolean("weather_city_auto",false))cityAutoSwitched(true);
+        if(keys.contains("weather_city_auto")&&prefs.getBoolean("weather_city_auto",true))cityAutoSwitched(true);
         if(keys.contains("weather_city_auto")||keys.contains("weather_city_id")||keys.contains("weather2_city")||keys.contains("temp_unit")||keys.contains("clock_w1")||keys.contains("clock_w2")||keys.contains("ss_w1")||keys.contains("ss_w2")){
             refreshClockWeather();if(board!=null)board.refresh();
         }
@@ -4161,11 +4176,17 @@ public final class MainActivity extends Activity {
     /** 屏保时钟 is the Home clock moved into the saver, so it keeps its own position and size rather than
      *  borrowing the 首页 ones; it does not need the 首页 时钟 switch to be on. */
     private boolean saverClockOn(){return prefs.getBoolean("ss_clock",false);}
+    /** 屏保节日行随 ss_holiday 即时显隐；天气行仍按 ss_w1/ss_w2 折叠，所以节日始终紧随其后。 */
+    private void applySaverHolidayVisibility(){
+        String festival=festivalToday();
+        clockHoliday.setVisibility(festival.isEmpty()||!festivalOn(true)?View.GONE:View.VISIBLE);
+        clockRow.post(()->fitClockRows());
+    }
     private void parkClock(FrameLayout saver){
         String festival=festivalToday();
         clock.setText(clockFormat.format(new Date()));clockDate.setText(today());clockHoliday.setText(festival);
         clock.setVisibility(View.VISIBLE);clockDate.setVisibility(View.VISIBLE);
-        clockHoliday.setVisibility(festival.isEmpty()?View.GONE:View.VISIBLE);
+        applySaverHolidayVisibility();
         // 屏保的天气行用自己的一组开关，和首页那两行互不影响；天气文字由 refreshClockWeather 填好。
         if(clockWeather1!=null)clockWeather1.setVisibility(prefs.getBoolean("ss_w1",true)?View.VISIBLE:View.GONE);
         if(clockWeather2!=null)clockWeather2.setVisibility(prefs.getBoolean("ss_w2",false)?View.VISIBLE:View.GONE);
@@ -4436,7 +4457,7 @@ public final class MainActivity extends Activity {
                 "内置壁纸、我的壁纸、网络壁纸、网络视频和壁纸轮播时间设置。")));
         saverRow=controls.size();
         controls.add(option(list,"屏保",this::saverSummary,null,this::saverMenu,
-            ()->preview(wallExt().isEmpty()&&!photoWallpaper()?PHOTOS[wallpaperStyle()]:0,"屏保","一段时间无操作后全屏轮播。可同步桌面壁纸，也可选内置壁纸、我的壁纸、网络壁纸或网络视频，自由组合。")));
+            ()->preview(wallExt().isEmpty()&&!photoWallpaper()?PHOTOS[wallpaperStyle()]:0,"屏保","一段时间无操作后全屏轮播。可同步桌面壁纸，也可选内置壁纸、我的壁纸、网络壁纸或网络视频；屏保时钟的天气与节日单独控制，自由组合。")));
         controls.add(option(list,"大字号",()->TEXT_SIZES[prefs.getInt("text_size",0)],null,()->{
                 SettingSchema.edit(prefs).putInt("text_size",(prefs.getInt("text_size",0)+1)%TEXT_SIZES.length).apply();showPage("settings",false);},
             ()->preview(0,"大字号","设置行和菜单里的文字放大一档，隔着客厅也看得清。首页时钟的大小在首页时钟里单独调。")));
@@ -4458,7 +4479,7 @@ public final class MainActivity extends Activity {
             ()->preview(0,"首页小组件","选择首页在应用上方显示的内容 — "+(house?"智能家居、":"")+"历史应用、天气、"+(InputsWidget.count>0?"输入源、":"")+"正在播放和控制中心 — 以及它们的顺序。按左右键翻页。")));
         homeClockRow=controls.size();
         controls.add(option(list,"首页时钟",this::homeClockSummary,null,this::homeClockMenu,
-            ()->preview(0,"首页时钟","首页时间、日期、位置、大小和时钟天气。第一城市同时用于首页天气卡片。")));
+            ()->preview(0,"首页时钟","首页时间、日期、位置、大小、时钟天气和节日。第一城市同时用于首页天气卡片。")));
         temperatureRow=controls.size();
         controls.add(option(list,"温度单位",()->new String[]{"自动","摄氏度","华氏度"}[unitIndex()],null,this::temperatureMenu,
             ()->preview(0,"温度单位","以摄氏度或华氏度显示天气。自动跟随电视所在地区。")));
@@ -4569,9 +4590,10 @@ public final class MainActivity extends Activity {
             "时钟位置 · "+CLOCK_PLACES[clockPos()],
             "时钟大小 · "+CLOCK_SIZES[clockSize()],
             "第一城市 · 手动 · "+Cities.manualLabel(this,prefs),
-            "第一城市 · 自动定位 · "+(prefs.getBoolean("weather_city_auto",false)?"打开":"关闭"),
+            "第一城市 · 自动定位 · "+(Cities.autoLocated(prefs)?"打开":"关闭"),
             "时钟天气 · 第一城市 · "+(prefs.getBoolean("clock_w1",true)?"打开":"关闭"),
             "时钟天气 · 第二城市 · "+(prefs.getBoolean("clock_w2",false)?"打开":"关闭"),
+            "时钟节日 · "+(prefs.getBoolean("clock_holiday",true)?"打开":"关闭"),
             "第二城市 · 手动 · "+labelClockWeather2(),
             "空闲隐藏时钟 · "+(prefs.getBoolean("clock_idle_hide",true)?"打开":"关闭")};
         menu("首页时钟",items,-1,index->{
@@ -4582,13 +4604,16 @@ public final class MainActivity extends Activity {
             else if(index==2){backToMenu(this::homeClockMenu);clockSizeMenu();}
             else if(index==3){pickSecondCity=false;backToMenu(this::homeClockMenu);cityPicker();}
             else if(index==4){
-                boolean on=prefs.getBoolean("weather_city_auto",false);
+                boolean on=Cities.autoLocated(prefs);
                 SettingSchema.edit(prefs).putBoolean("weather_city_auto",!on).apply();cityAutoSwitched(!on);homeClockMenu();
             }else if(index==5){
                 SettingSchema.edit(prefs).putBoolean("clock_w1",!prefs.getBoolean("clock_w1",true)).apply();refreshClockWeather();homeClockMenu();
             }else if(index==6){
                 SettingSchema.edit(prefs).putBoolean("clock_w2",!prefs.getBoolean("clock_w2",false)).apply();refreshClockWeather();homeClockMenu();
-            }else if(index==7){pickSecondCity=true;backToMenu(this::homeClockMenu);cityPicker();}
+            }else if(index==7){
+                SettingSchema.edit(prefs).putBoolean("clock_holiday",!prefs.getBoolean("clock_holiday",true)).apply();
+                applyClockVisibility();homeClockMenu();
+            }else if(index==8){pickSecondCity=true;backToMenu(this::homeClockMenu);cityPicker();}
             else{SettingSchema.edit(prefs).putBoolean("clock_idle_hide",!prefs.getBoolean("clock_idle_hide",true)).apply();homeClockMenu();}
         });
         overlayCancel=()->{if(page.equals("settings")){showPage("settings",false);controlsFocus(homeClockRow);}};

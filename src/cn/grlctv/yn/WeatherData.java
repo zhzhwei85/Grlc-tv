@@ -47,6 +47,7 @@ final class WeatherData {
     private static final Pattern LONG_WIND=Pattern.compile("<span class=\"wind\"[^>]*>(.*?)</span>.*?<span class=\"wind1\"[^>]*>(.*?)</span>",Pattern.DOTALL);
 
     private static final long FRESH=30*60000L;
+    static final long WAIT_LIMIT_MS=120000L;     // 只兜底真正卡死的请求，正常弱网取数行为不变
     private static final HashMap<String,JSONObject> MEMORY=new HashMap<>();
     private static final HashMap<String,Long> FETCHED=new HashMap<>();
     private static final HashSet<String> INFLIGHT=new HashSet<>();
@@ -55,10 +56,13 @@ final class WeatherData {
     static JSONObject load(Cities.City city,boolean fahrenheit)throws Exception{
         String key=city.id+"|"+(fahrenheit?"F":"C");
         synchronized(WeatherData.class){
+            long deadline=System.currentTimeMillis()+WAIT_LIMIT_MS;
             while(INFLIGHT.contains(key)){
                 JSONObject ready=MEMORY.get(key);Long at=FETCHED.get(key);
                 if(ready!=null&&at!=null&&System.currentTimeMillis()-at<FRESH)return ready;
-                try{WeatherData.class.wait(500);}catch(InterruptedException e){Thread.currentThread().interrupt();throw new InterruptedException();}
+                long left=deadline-System.currentTimeMillis();
+                if(left<=0)return null;   // 让调用方回退到自己的缓存，而不是无限等下去
+                try{WeatherData.class.wait(Math.min(500,left));}catch(InterruptedException e){Thread.currentThread().interrupt();throw new InterruptedException();}
             }
             JSONObject ready=MEMORY.get(key);Long at=FETCHED.get(key);
             if(ready!=null&&at!=null&&System.currentTimeMillis()-at<FRESH)return ready;

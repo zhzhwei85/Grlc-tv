@@ -307,7 +307,7 @@ function renderAvailability(){
  $('remoteApp').disabled=controlBusy||!appReady;$('remoteGlobal').disabled=controlBusy||!globalReady;
  $('controlPanel').querySelectorAll('[data-remote-action]').forEach(function(n){n.disabled=controlBusy||!remoteAvailable();});
  $('touchpad').classList.toggle('disabled',controlBusy||!(controlState&&controlState.screenMirror));$('touchpad').setAttribute('aria-disabled',String(controlBusy||!(controlState&&controlState.screenMirror)));
- var dlna=controlState&&controlState.dlna||{},dlnaReady=!!(controlState&&controlState.dlnaEnabled&&dlnaHasMedia(dlna));
+ var dlna=controlState&&controlState.dlna||{},dlnaReady=!!(ready&&controlState.dlnaEnabled&&dlnaHasMedia(dlna));
  $('controlPanel').querySelectorAll('[data-dlna-action]').forEach(function(n){n.disabled=controlBusy||!dlnaReady;});
  $('dlnaPosition').disabled=controlBusy||!dlnaReady||numberValue(dlna.durationMs,0)<=0;$('dlnaVolume').disabled=controlBusy||!dlnaReady;
  var file=controlState&&controlState.file||{},canWrite=!!file.authorized&&!!file.writeEnabled;

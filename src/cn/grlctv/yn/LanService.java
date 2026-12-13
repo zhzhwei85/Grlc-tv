@@ -93,8 +93,8 @@ public final class LanService extends Service {
         if (backend != null) backend.stopServer();
         backend = null;
         releaseMulticast();
+        broadcastState(false);   // 先发停止状态：广播函数依赖 instance 作为 context，清空后就发不出去了
         if (instance.get() == this) instance.clear();
-        broadcastState(false);
         super.onDestroy();
     }
 

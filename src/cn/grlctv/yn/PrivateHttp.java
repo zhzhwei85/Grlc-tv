@@ -41,9 +41,7 @@ final class PrivateHttp {
         if (port != 80) hostHeader += ":" + port;
         String target = url.getFile();
         if (target == null || target.isEmpty()) target = "/";
-        for (int i = 0; i < target.length(); i++) {
-            if (target.charAt(i) > 0x7f) throw new IOException("bad target");
-        }
+        if (!safeTarget(target)) throw new IOException("bad target");
         if (accept == null || unsafeHeaderValue(accept) || (range != null && unsafeHeaderValue(range)))
             throw new IOException("bad header");
         Socket socket = new Socket();
@@ -105,9 +103,7 @@ final class PrivateHttp {
         if (port != 80) hostHeader += ":" + port;
         String target = url.getFile();
         if (target == null || target.isEmpty()) target = "/";
-        for (int i = 0; i < target.length(); i++) {
-            if (target.charAt(i) > 0x7f || target.charAt(i) <= 0x20) throw new IOException("bad target");
-        }
+        if (!safeTarget(target)) throw new IOException("bad target");
         if (body == null || contentType == null || unsafeHeaderField(contentType)) throw new IOException("bad header");
         StringBuilder request = new StringBuilder("POST ").append(target).append(" HTTP/1.1\r\nHost: ")
                 .append(hostHeader).append("\r\nContent-Type: ").append(contentType)
@@ -137,6 +133,16 @@ final class PrivateHttp {
         } finally {
             try { socket.close(); } catch (IOException ignored) {}
         }
+    }
+
+    /** GET 和 POST 共用：请求目标里不能有空格、控制字符或非 ASCII 字符，否则会拼出畸形请求行。 */
+    static boolean safeTarget(String target) {
+        if (target == null || target.isEmpty()) return false;
+        for (int i = 0; i < target.length(); i++) {
+            char c = target.charAt(i);
+            if (c > 0x7e || c <= 0x20) return false;   // 0x7f(DEL) 同样不能进请求行
+        }
+        return true;
     }
 
     private static boolean unsafeHeaderField(String value) {

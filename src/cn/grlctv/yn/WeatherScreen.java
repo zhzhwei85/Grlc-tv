@@ -25,7 +25,13 @@ final class WeatherScreen {
     private TextView hoursTitle;
     private int selected;
     private int slot;                       // 0=当前进入的城市, 1=另一座城市
+    private int renderId;                   // 每次重画递增，丢弃上一页残留的异步回调
     private final FrameLayout content;      // 可重建的城市内容
+
+    /** 卡片事件、焦点请求和分时动画共用同一份“还是当前页”的判定，便于测试直接覆盖。 */
+    static boolean stillCurrent(int id,int currentId,Object view,Object host){
+        return id==currentId&&view==host;
+    }
 
     private WeatherScreen(Activity activity,FrameLayout overlay,JSONObject data,String city,JSONObject other,String otherCity,float unit){
         this.activity=activity;this.overlay=overlay;this.data=data;this.city=city;
@@ -77,6 +83,8 @@ final class WeatherScreen {
     }
     /** 按当前 slot 重画整页。 */
     private void render(){
+        final int id=++renderId;
+        if(hours!=null)hours.animate().cancel();   // 旧分时条的动画不再持有 view
         content.removeAllViews();cards.clear();
         Selection selection=select(data,city,other,otherCity,slot);
         JSONObject d=selection.data;
@@ -130,7 +138,8 @@ final class WeatherScreen {
                 final int index=i;
                 card.setOnFocusChangeListener((v,f)->{
                     paint(card,f);
-                    if(f){selected=index;showHours(day,true);}
+                    // 旧页卡片的延迟回调不能改写当前页的分时标题。
+                    if(f&&stillCurrent(id,renderId,card.getParent(),content)){selected=index;showHours(day,true);}
                 });
                 // 上下键在两张城市的详细页间切换；焦点就在卡片上，这里一定能收到按键。
                 card.setOnKeyListener((v,key,event)->{
@@ -142,7 +151,10 @@ final class WeatherScreen {
                     }
                     return false;
                 });
-                card.setOnClickListener(v->{selected=index;showHours(day,false);});
+                card.setOnClickListener(v->{
+                    if(!stillCurrent(id,renderId,card.getParent(),content))return;
+                    selected=index;showHours(day,false);
+                });
                 card.setContentDescription(day.optString("label")+"，"+day.optString("text")+"，最高"+Math.round(day.optDouble("high"))+"度，最低"+Math.round(day.optDouble("low"))+"度");
                 card.addView(text(day.optString("label"),13,0xFFFFFFFF,"sans-serif-medium"),pos(100,18,10,8));
                 card.addView(text(day.optString("month_day"),9.5f,0x80FFFFFF,"sans-serif"),pos(100,14,10,25));
@@ -174,7 +186,8 @@ final class WeatherScreen {
 
         if(!cards.isEmpty()){
             final View first=cards.get(0);
-            content.post(first::requestFocus);
+            // 只有当前这一页、且卡片仍挂在 content 上才给焦点；旧页的 post 不能抢焦点。
+            content.post(()->{if(stillCurrent(id,renderId,first.getParent(),content))first.requestFocus();});
             if(days!=null&&days.length()>0)showHours(days.optJSONObject(0),false);
         }else if(daySlots!=null&&daySlots.length()>0){
             showHours(daySlots.optJSONObject(0),false);
@@ -218,8 +231,11 @@ final class WeatherScreen {
             }
         };
         if(!animate){build.run();return;}
-        hours.animate().cancel();hours.animate().alpha(0).translationY(px(3)).setDuration(100).withEndAction(()->{
-            build.run();hours.setTranslationY(-px(2));hours.animate().alpha(1).translationY(0).setDuration(240).start();
+        final int id=renderId;final LinearLayout target=hours;
+        target.animate().cancel();target.animate().alpha(0).translationY(px(3)).setDuration(100).withEndAction(()->{
+            // 切城市后旧延时回调直接丢弃，不重建旧页的分时条。
+            if(!stillCurrent(id,renderId,target,hours))return;
+            build.run();target.setTranslationY(-px(2));target.animate().alpha(1).translationY(0).setDuration(240).start();
         }).start();
     }
 
